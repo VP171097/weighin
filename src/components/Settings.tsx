@@ -6,13 +6,16 @@ import { col, type Person } from '../lib/model'
 import { api, store, useStore } from '../lib/store'
 import { changePin, dropProfile, resetData, revokeOthers } from '../lib/actions'
 import { PersonForm } from './PersonForm'
+import { Avatar } from './ProfileMenu'
+import { Appearance, LookCard } from './Look'
 import { PinInput, pinOk } from './inputs'
 import { ConfirmButton, toast } from './ui'
+import { t } from '../lib/i18n'
 
 function Card({ icon, title, children, tone }: { icon: ReactNode; title: string; children: ReactNode; tone?: 'danger' }) {
   return (
     <section className={`rounded-3xl p-5 sm:p-6 ${tone === 'danger' ? 'border-2 border-warn/40 bg-warn/5' : 'bg-card'}`}>
-      <h3 className="mb-4 flex items-center gap-2 text-lg font-extrabold">{icon}{title}</h3>
+      <h3 className="mb-4 flex items-center gap-2 text-lg font-extrabold">{icon}{t(title)}</h3>
       {children}
     </section>
   )
@@ -42,9 +45,11 @@ export default function Settings({ p, all, onRemoved, onReset }: { p?: Person; a
       ) : (
         <>
           <div className="flex items-center gap-3">
-            <span className="grid size-12 place-items-center rounded-full text-xl font-extrabold text-page" style={{ background: col(p.color) }}>{p.name.slice(0, 1).toUpperCase()}</span>
+            <Avatar p={p} size={52} />
             <div><h2 className="text-3xl leading-tight font-extrabold">{p.name}</h2><p className="text-mute">{isSelf ? 'Your own profile' : 'Profile on your account'} · settings apply to this profile only</p></div>
           </div>
+
+          <LookCard p={p} />
 
           <Card icon={<UserCog size={20} />} title="Profile details">
             <div style={{ ['--c' as string]: col(p.color) }}><PersonForm key={p.id + (p.settings.startDate ?? '')} p={p} all={all} onDone={() => undefined} submitLabel="Save changes" /></div>
@@ -104,6 +109,8 @@ export default function Settings({ p, all, onRemoved, onReset }: { p?: Person; a
           </Card>
         </>
       )}
+
+      <Appearance />
 
       <Card icon={<LogOut size={20} />} title="Account">
         <div className="flex flex-wrap items-center justify-between gap-3">

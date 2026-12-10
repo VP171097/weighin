@@ -6,6 +6,7 @@ import { saveDaily, saveEntry } from '../lib/actions'
 import { useStore } from '../lib/store'
 import { celebrate } from './celebrate'
 import { toast } from './ui'
+import { t } from '../lib/i18n'
 
 type Kind = 'weight' | 'steps' | 'water' | 'sleep'
 const TABS: { id: Kind; label: string; Icon: typeof Scale }[] = [
@@ -43,12 +44,12 @@ function Sheet({ p, kind, setKind, close }: { p: Person; kind: Kind; setKind: (k
         drag="y" dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .6 }} onDragEnd={(_, i) => { if (i.offset.y > 120 || i.velocity.y > 600) close() }}
         className="w-full max-w-lg rounded-t-[28px] bg-page p-5 pb-[max(20px,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-[28px]">
         <div className="mx-auto mb-3 h-1.5 w-12 cursor-grab touch-none rounded-full bg-line sm:hidden" onPointerDown={e => drag.start(e)} />
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-extrabold">Quick log · {p.first}</h2><button type="button" aria-label="Close" className="grid size-10 place-items-center rounded-full hover:bg-card" onClick={close}><X size={20} /></button></div>
+        <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-extrabold">{t('Quick log')} · {p.first}</h2><button type="button" aria-label="Close" className="grid size-10 place-items-center rounded-full hover:bg-card" onClick={close}><X size={20} /></button></div>
         <div className="mb-5 grid grid-cols-4 gap-1 rounded-2xl bg-card p-1">
           {TABS.map(({ id, label, Icon }) => (
             <button key={id} type="button" onClick={() => setKind(id)} className="relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-[12px] font-bold">
               {kind === id && <motion.span layoutId="qltab" className="absolute inset-0 rounded-xl bg-page shadow-sm" transition={{ type: 'spring', bounce: .2, duration: .35 }} />}
-              <Icon size={18} className="relative" style={kind === id ? { color: c } : undefined} /><span className={`relative ${kind === id ? '' : 'text-mute'}`}>{label}</span>
+              <Icon size={18} className="relative" style={kind === id ? { color: c } : undefined} /><span className={`relative ${kind === id ? '' : 'text-mute'}`}>{t(label)}</span>
             </button>
           ))}
         </div>
@@ -92,7 +93,7 @@ function Weight({ p, done }: { p: Person; done: () => void }) {
       <Big value={fmt(w)} unit="kg" />
       <p className="-mt-2 text-center text-[14px] text-mute">Plan for week {wk}: {fmt(target(p, wk))} kg · last {fmt(last.w)} kg</p>
       <div className="flex gap-2"><Step label="−0.5" onClick={() => setW(x => Math.max(30, Math.round((x - .5) * 10) / 10))} /><Step label="−0.1" onClick={() => setW(x => Math.max(30, Math.round((x - .1) * 10) / 10))} /><Step label="+0.1" onClick={() => setW(x => Math.round((x + .1) * 10) / 10)} /><Step label="+0.5" onClick={() => setW(x => Math.round((x + .5) * 10) / 10)} /></div>
-      <button type="button" className="btn btn-primary h-14 text-lg" onClick={save}>{existing ? `Update week ${wk}` : `Save week ${wk}`}</button>
+      <button type="button" className="btn btn-primary h-14 text-lg" onClick={save}>{t(existing ? 'Update week {n}' : 'Save week {n}', { n: wk })}</button>
     </div>
   )
 }
@@ -108,7 +109,7 @@ function Steps({ p, done }: { p: Person; done: () => void }) {
       <p className="-mt-2 text-center text-[14px] text-mute">Today's target {tg.toLocaleString('en-IN')}</p>
       <input className="field text-center text-lg" inputMode="numeric" placeholder="Type today's total" onChange={e => { const v = parseInt(e.target.value.replace(/\D/g, ''), 10); setN(Number.isFinite(v) ? Math.min(100000, v) : cur) }} />
       <div className="flex gap-2"><Step label="+500" onClick={() => setN(x => x + 500)} /><Step label="+1,000" onClick={() => setN(x => x + 1000)} /><Step label="+2,000" onClick={() => setN(x => x + 2000)} /></div>
-      <button type="button" className="btn btn-primary h-14 text-lg" onClick={save}>Save steps</button>
+      <button type="button" className="btn btn-primary h-14 text-lg" onClick={save}>{t('Save steps')}</button>
     </div>
   )
 }
@@ -128,7 +129,7 @@ function Water({ p }: { p: Person }) {
         ))}
       </div>
       <p className="text-center text-[14px] text-mute">One glass = 250 ml · tap a glass to fill up to it</p>
-      <div className="flex gap-2"><Step label={<Minus size={18} />} onClick={() => set(cur - 1)} /><Step label="+1 glass" onClick={() => set(cur + 1)} /></div>
+      <div className="flex gap-2"><Step label={<Minus size={18} />} onClick={() => set(cur - 1)} /><Step label={t('+1 glass')} onClick={() => set(cur + 1)} /></div>
     </div>
   )
 }
@@ -142,7 +143,7 @@ function Sleep({ p, done }: { p: Person; done: () => void }) {
       <Big value={fmt(h)} unit="hours" />
       <input type="range" min={3} max={12} step={0.5} value={h} onChange={e => setH(+e.target.value)} className="w-full accent-[var(--c)]" aria-label="Hours of sleep last night" />
       <p className="text-center text-[14px] text-mute">{h < 6 ? 'Short night: hunger is usually higher the next day.' : h < 7 ? 'A bit under the 7–8 hours that help weight loss.' : 'Good sleep: it helps keep cravings down.'}</p>
-      <button type="button" className="btn btn-primary h-14 text-lg" onClick={save}>Save sleep</button>
+      <button type="button" className="btn btn-primary h-14 text-lg" onClick={save}>{t('Save sleep')}</button>
     </div>
   )
 }

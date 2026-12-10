@@ -6,6 +6,7 @@ import { useStore } from '../lib/store'
 import { badgesFor, weekSummary } from '../lib/achievements'
 import { addPhoto, deletePhoto, listPhotos, type Photo } from '../lib/photos'
 import { ConfirmButton, Num, toast } from './ui'
+import { t } from '../lib/i18n'
 
 /** Draws the weekly summary as a 1080×1350 image to share on WhatsApp or save. */
 async function shareCard(p: Person, s: ReturnType<typeof weekSummary>, color: string) {
@@ -49,8 +50,8 @@ export default function Progress({ p }: { p: Person }) {
   return (
     <div className="grid gap-8 [&>*]:min-w-0">
       <section>
-        <div className="mb-3 flex items-end justify-between gap-3"><h3 className="text-lg font-extrabold">This week</h3>
-          <motion.button type="button" whileTap={{ scale: .95 }} className="btn" onClick={() => shareCard(p, s, c)}><Share2 size={16} /> Share</motion.button></div>
+        <div className="mb-3 flex items-end justify-between gap-3"><h3 className="text-lg font-extrabold">{t('This week')}</h3>
+          <motion.button type="button" whileTap={{ scale: .95 }} className="btn" onClick={() => shareCard(p, s, c)}><Share2 size={16} /> {t('Share')}</motion.button></div>
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-[28px] p-6 text-white" style={{ background: `linear-gradient(135deg, ${c}, color-mix(in srgb, ${c} 50%, #0b1020))` }}>
           <div className="pointer-events-none absolute -top-20 -right-10 size-60 rounded-full bg-white/15 blur-2xl" />
           <p className="relative text-white/80">{dStr(s.from, false)} – {dStr(s.to, false)}</p>
@@ -66,7 +67,7 @@ export default function Progress({ p }: { p: Person }) {
       </section>
 
       <section>
-        <h3 className="mb-3 text-lg font-extrabold">Badges <span className="text-mute">· {earned} of {badges.length}</span></h3>
+        <h3 className="mb-3 text-lg font-extrabold">{t('Badges')} <span className="text-mute">· {earned} of {badges.length}</span></h3>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
           {badges.map((b, i) => (
             <motion.div key={b.id} initial={{ opacity: 0, scale: .8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * .03, type: 'spring', bounce: .4 }}
@@ -97,7 +98,7 @@ function BeforeNow({ p }: { p: Person }) {
   const months = p.entries.filter((e, i) => e.wk % 4 === 0 || i === p.entries.length - 1)
   return (
     <section>
-      <h3 className="mb-3 text-lg font-extrabold">Before and now</h3>
+      <h3 className="mb-3 text-lg font-extrabold">{t('Before and now')}</h3>
       <div className="grid gap-3 sm:grid-cols-3">
         {[['Weight', `${fmt(first.w)} kg`, `${fmt(last.w)} kg`, first.w - last.w, 'kg'], ['Waist', waist0 ? `${fmt(waist0)}"` : '–', waistN ? `${fmt(waistN)}"` : '–', waist0 && waistN ? waist0 - waistN : null, 'in'],
           ['BMI', b0 ? fmt(b0) : '–', bN ? fmt(bN) : '–', b0 && bN ? b0 - bN : null, '']].map(([k, a, n, d, u]) => (
@@ -135,9 +136,9 @@ function Photos({ p }: { p: Person }) {
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <div><h3 className="text-lg font-extrabold">Progress photos</h3><p className="text-[13px] text-mute">Saved on this device only. They are never uploaded.</p></div>
+        <div><h3 className="text-lg font-extrabold">{t('Progress photos')}</h3><p className="text-[13px] text-mute">Saved on this device only. They are never uploaded.</p></div>
         <input ref={input} type="file" accept="image/*" capture="environment" hidden onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { await addPhoto(p.id, iso(today()), f); toast('Photo saved on this device', 'ok'); load() } catch { toast('Could not save the photo', 'warn') } }} />
-        <motion.button type="button" whileTap={{ scale: .95 }} className="btn btn-primary" style={{ ['--c' as string]: col(p.color) }} onClick={() => input.current?.click()}><Camera size={16} /> Add photo</motion.button>
+        <motion.button type="button" whileTap={{ scale: .95 }} className="btn btn-primary" style={{ ['--c' as string]: col(p.color) }} onClick={() => input.current?.click()}><Camera size={16} /> {t('Add photo')}</motion.button>
       </div>
       {list.length === 0 ? (
         <div className="grid place-items-center gap-2 rounded-3xl border-2 border-dashed border-line p-8 text-center text-mute"><Images size={36} /><p>Take a photo every 4 weeks, same spot and light. You'll love the comparison later.</p></div>

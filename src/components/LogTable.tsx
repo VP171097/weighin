@@ -4,15 +4,22 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { col, dOf, dStr, fmt, target, type Person } from '../lib/model'
 import { deleteEntry } from '../lib/actions'
 import { ConfirmButton } from './ui'
+import { Empty } from './Empty'
+import { openQuickLog } from './QuickLog'
 
 /** Weekly log, one tab per person, newest first. */
 export function LogTable({ people, onEdit }: { people: Person[]; onEdit: (id: string, wk: number) => void }) {
   const ready = people.filter(p => p.ready)
   const [tab, setTab] = useState<string | null>(null)
   const p = ready.find(x => x.id === tab) ?? ready[0]
-  if (!p) return <p className="rounded-2xl bg-card p-5 text-mute">No entries yet.</p>
+  if (!p) return <Empty art="scale" title="No weigh-ins yet" text="Set a starting point to begin." />
   const rows = [...p.entries].reverse()
+  const emptyNote = p.entries.length < 2 && ready.length === 1
 
+  if (emptyNote) return (
+    <Empty art="scale" color={col(p.color)} title="Only the start so far" text={`${p.first} started at ${p.entries[0].w} kg. Weigh in once a week, same weekday, before breakfast, and each week appears here.`}
+      action={<button type="button" className="btn btn-primary" style={{ ['--c' as string]: col(p.color) }} onClick={() => openQuickLog('weight')}>Log first weigh-in</button>} />
+  )
   return (
     <div>
       <div className="mb-3 flex flex-wrap gap-1.5" role="tablist">

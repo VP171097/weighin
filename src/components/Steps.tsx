@@ -5,6 +5,7 @@ import { col, dStr, iso, parseISO, stepTarget, today, type Person } from '../lib
 import { useStore } from '../lib/store'
 import { toast } from './ui'
 import { saveDaily } from '../lib/actions'
+import { Empty } from './Empty'
 import { celebrate } from './celebrate'
 
 const DAY = 864e5
@@ -103,7 +104,8 @@ export default function Steps({ people }: { people: Person[] }) {
         })}
       </div>
 
-      <section>
+      {days.every(d => !byDate[iso(d)]) && <Empty art="steps" color={c} title="No steps logged yet" text="Check your phone's step counter in the evening and add today's total above. Tap +1,000 as you go, too." />}
+      <section className={days.every(d => !byDate[iso(d)]) ? 'hidden' : ''}>
         <h3 className="mb-3 text-lg font-extrabold">Last 14 days</h3>
         <div className="rounded-3xl bg-card p-4 sm:p-5">
           <div className="flex h-48 items-end gap-1 sm:gap-2">

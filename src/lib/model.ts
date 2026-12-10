@@ -6,7 +6,7 @@ export type Place = 'home' | 'gym'
 export type Sex = 'male' | 'female'
 
 export interface Entry { person: string; wk: number; w: number; waist: number | null; note: string; at: string }
-export interface ProfileDoc { name: string; first?: string; last?: string; plan: PlanKey; color: number; order: number; deleted?: boolean }
+export interface ProfileDoc { name: string; first?: string; last?: string; emoji?: string; plan: PlanKey; color: number; order: number; deleted?: boolean }
 export interface SettingsDoc { startDate?: string; goal?: number; sex?: Sex; height?: number; birthYear?: number; diet?: Diet; place?: Place; daySwap?: string[] }
 export type Docs = Record<string, unknown>
 
@@ -24,7 +24,7 @@ const DAY = 864e5
 export interface Person {
   id: string; name: string; plan: PlanKey; color: number; order: number
   startDate: Date | null; goal: number; entries: Entry[]; start: number | null; ready: boolean
-  first: string; last: string
+  first: string; last: string; emoji?: string
   sex?: Sex; height?: number; birthYear?: number; diet: Diet; place: Place; daySwap: string[]; settings: SettingsDoc
 }
 
@@ -55,7 +55,7 @@ export function buildPeople(docs: Docs, ids: string[]): Person[] {
       const list = (entries[id] || []).sort((a, b) => a.wk - b.wk)
       const startDate = parseISO(s.startDate), start = list.find(e => e.wk === 0)?.w ?? null
       return {
-        id, name: typeof p.name === 'string' && p.name.trim() ? p.name.slice(0, 40) : 'New profile', first: String(p.first ?? p.name ?? '').split(' ')[0] || 'there', last: String(p.last ?? ''), plan: isPlan(p.plan) ? p.plan : 'standard',
+        id, name: typeof p.name === 'string' && p.name.trim() ? p.name.slice(0, 40) : 'New profile', first: String(p.first ?? p.name ?? '').split(' ')[0] || 'there', last: String(p.last ?? ''), emoji: typeof p.emoji === 'string' && p.emoji.length <= 8 ? p.emoji : undefined, plan: isPlan(p.plan) ? p.plan : 'standard',
         color: Number.isInteger(p.color) ? (p.color as number) % COLORS : i % COLORS, order: num(p.order) ?? 99 + i,
         startDate, goal: num(s.goal) ?? 0, entries: list, start, ready: start != null && startDate != null && num(s.goal) != null,
         sex: s.sex === 'male' || s.sex === 'female' ? s.sex : undefined, height: num(s.height), birthYear: num(s.birthYear),

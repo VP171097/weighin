@@ -13,6 +13,7 @@ import { Toasts } from './components/ui'
 import Auth from './components/Auth'
 import { QuickLog } from './components/QuickLog'
 import { Celebration } from './components/celebrate'
+import { t, useLang } from './lib/i18n'
 
 // Pages other than Home load only when opened, so the app starts fast.
 const Steps = lazy(() => import('./components/Steps'))
@@ -36,6 +37,7 @@ const ACTIVE_KEY = 'wlt-active', NONE = 'none'
 const fade = { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 }, transition: { duration: .2 } }
 
 export default function App() {
+  useLang()
   const snap = useStore()
   if (snap.auth === 'out') return <><Auth /><Toasts /></>
   if (snap.auth === 'checking' || (snap.state === 'loading' && !snap.profiles.length)) {
@@ -84,7 +86,7 @@ function SignedIn() {
             {TABS.map(({ id, label, Icon }) => (
               <button key={id} type="button" onClick={() => go(id)} aria-current={page === id ? 'page' : undefined} className="relative flex min-h-12 flex-1 items-center justify-center rounded-xl py-1 font-bold transition">
                 {page === id && <motion.span layoutId="tab" className="absolute inset-0 rounded-xl bg-page shadow-sm" transition={{ type: 'spring', bounce: .2, duration: .4 }} />}
-                <span className={`relative inline-flex flex-col items-center gap-0.5 whitespace-nowrap sm:flex-row sm:gap-2 ${page === id ? '' : 'text-mute'}`}><Icon size={17} /><span className="text-[12px] sm:text-[15px]">{label}</span></span>
+                <span className={`relative inline-flex flex-col items-center gap-0.5 whitespace-nowrap sm:flex-row sm:gap-2 ${page === id ? '' : 'text-mute'}`}><Icon size={17} /><span className="text-[12px] sm:text-[15px]">{t(label)}</span></span>
               </button>
             ))}
           </div>
@@ -96,8 +98,8 @@ function SignedIn() {
           {isTab && view === NONE && (
             <section className="mx-auto max-w-xl rounded-3xl bg-card p-6 text-center sm:p-8">
               <UserRound size={40} className="mx-auto text-mute" />
-              <h2 className="mt-3 text-2xl font-extrabold">Choose a profile</h2>
-              <p className="mt-1 text-mute">Pick whose progress to open, or add a profile.</p>
+              <h2 className="mt-3 text-2xl font-extrabold">{t('Choose a profile')}</h2>
+              <p className="mt-1 text-mute">{t('Pick whose progress to open, or add a profile.')}</p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 {people.map(p => <button key={p.id} type="button" className="chip min-h-11 border border-line px-4" onClick={() => setActive(p.id)}><span className="size-2.5 rounded-full" style={{ background: col(p.color) }} />{p.name}</button>)}
                 {people.length > 1 && <button type="button" className="chip min-h-11 border border-line px-4" onClick={() => setActive(EVERYONE)}>Everyone</button>}
@@ -115,9 +117,9 @@ function SignedIn() {
           ) : (
             <>
               <Hero p={person} go={go} people={people.filter(x => x.ready)} switchTo={setActive} />
-              <section id="log" className="mt-12 scroll-mt-20"><h2 className="mb-4 text-2xl font-extrabold">Log a weigh-in</h2><LogForm key={person.id} people={shown} pick={pick} /></section>
-              <section className="mt-12"><h2 className="mb-4 text-2xl font-extrabold">Planned vs actual weight</h2><Chart people={shown} /></section>
-              <section className="mt-12"><h2 className="mb-4 text-2xl font-extrabold">Weekly log</h2>
+              <section id="log" className="mt-12 scroll-mt-20"><h2 className="mb-4 text-2xl font-extrabold">{t('Log a weigh-in')}</h2><LogForm key={person.id} people={shown} pick={pick} /></section>
+              <section className="mt-12"><h2 className="mb-4 text-2xl font-extrabold">{t('Planned vs actual weight')}</h2><Chart people={shown} /></section>
+              <section className="mt-12"><h2 className="mb-4 text-2xl font-extrabold">{t('Weekly log')}</h2>
                 <LogTable people={shown} onEdit={(id, wk) => { setPick({ id, wk, n: Date.now() }); document.getElementById('log')?.scrollIntoView({ behavior: 'smooth' }) }} />
                 <p className="mt-4 text-[13px] text-mute">Targets follow the plan pace, scaled to the start and goal, with checkpoints every 4 weeks. A swing of 0.5–1 kg is normal water weight; judge the trend.</p>
               </section>
@@ -126,9 +128,9 @@ function SignedIn() {
 
           {page === 'tracker' && view === EVERYONE && (
             <>
-              <h2 className="mb-4 text-2xl font-extrabold">Everyone</h2>
+              <h2 className="mb-4 text-2xl font-extrabold">{t('Everyone')}</h2>
               <Overview people={people} open={setActive} />
-              {people.some(p => p.ready) && <section className="mt-12"><h2 className="mb-4 text-2xl font-extrabold">Planned vs actual weight</h2><Chart people={people} /></section>}
+              {people.some(p => p.ready) && <section className="mt-12"><h2 className="mb-4 text-2xl font-extrabold">{t('Planned vs actual weight')}</h2><Chart people={people} /></section>}
             </>
           )}
 

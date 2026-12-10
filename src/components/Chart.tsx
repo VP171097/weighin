@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { col, dOf, dStr, fmt, horizon, points, target, type Person } from '../lib/model'
 import { useWidth } from './ui'
+import { Empty } from './Empty'
+import { openQuickLog } from './QuickLog'
 
 /** Planned (dashed) vs actual (solid) weight by week since each person's start, with a hover/tap readout. */
 export function Chart({ people }: { people: Person[] }) {
@@ -12,7 +14,11 @@ export function Chart({ people }: { people: Person[] }) {
   const shown = ppl.filter(p => !hide[p.id])
   const H = W < 520 ? 300 : 360, n = W < 520
 
-  if (!ppl.length) return <div className="grid h-64 place-items-center rounded-3xl bg-card text-mute">Set a starting point to see the plan here</div>
+  if (!ppl.length) return <Empty art="chart" title="No plan yet" text="Set a starting point and goal to see the plan line here." />
+  if (ppl.length === 1 && ppl[0].entries.length < 2) return (
+    <Empty art="chart" color={col(ppl[0].color)} title="Your line starts next week" text={`The dashed plan is ready. After ${ppl[0].first}'s first weekly weigh-in, the real line starts drawing here.`}
+      action={<button type="button" className="btn btn-primary" style={{ ['--c' as string]: col(ppl[0].color) }} onClick={() => openQuickLog('weight')}>Log a weigh-in</button>} />
+  )
 
   const base = shown.length ? shown : ppl
   const all = base.flatMap(p => [...p.entries.map(e => e.w), p.goal])
