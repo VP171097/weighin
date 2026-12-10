@@ -1,8 +1,8 @@
-# Weight loss tracker
+# Weighin
 
-A fast, installable weekly weigh-in tracker for the family. Each person has their own start date, starting weight, goal weight and plan pace. The app shows progress against the plan, kilograms lost, a projected goal date, an interactive planned-vs-actual chart and a weekly log.
+Weighin is a fast, installable weekly weight-loss tracker for the family. Each person has their own start date, starting weight, goal weight and plan pace. The app shows progress against the plan, kilograms lost, a projected goal date, an interactive planned-vs-actual chart and a weekly log.
 
-**Live:** https://vp171097.github.io/weight-loss-tracker/
+**Live:** https://vp171097.github.io/weighin/
 
 ## Features
 
@@ -30,7 +30,7 @@ A fast, installable weekly weigh-in tracker for the family. Each person has thei
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173/weight-loss-tracker/
+npm run dev        # http://localhost:5173/weighin/
 npm run build      # production build in dist/
 npm run preview    # serve the production build
 ```

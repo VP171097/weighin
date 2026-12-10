@@ -30,8 +30,8 @@ export default function App() {
     <div className="mx-auto max-w-6xl px-[max(5vw,16px)] pt-[max(28px,env(safe-area-inset-top))] pb-28">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[clamp(34px,6vw,54px)] leading-[1.02] font-extrabold tracking-tight text-balance">Road to our goal weight</h1>
-          <p className="mt-2 text-mute">Everyone with their own start date, goal and pace · weigh in once a week, same weekday, before breakfast</p>
+          <h1 className="text-[clamp(38px,7vw,60px)] leading-[1.02] font-extrabold tracking-tight">Weighin</h1>
+          <p className="mt-2 text-mute">Road to our goal weight · everyone with their own start date, goal and pace · weigh in once a week, same weekday, before breakfast</p>
         </div>
         <button type="button" onClick={() => setSync(s => !s)} className={`chip border border-line bg-card ${snap.error ? 'text-warn' : 'text-mute'}`}>
           <Icon size={16} /> {loading ? 'Loading…' : badge}
