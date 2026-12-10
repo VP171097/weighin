@@ -1,0 +1,12 @@
+name = "weight-tracker-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "weight-tracker"
+database_id = "PASTE_YOUR_DATABASE_ID_HERE"
+
+[vars]
+# The site allowed to call this API (your GitHub Pages origin, no trailing slash).
+ALLOWED_ORIGIN = "https://vp171097.github.io"

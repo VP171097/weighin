@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* Design: a metro-route logbook. White (night in dark mode) ground, one route colour per person,
+   green for on track, amber for behind. Figtree throughout. */
+@theme {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --color-ink: light-dark(#111418, #eef1f5);
+  --color-mute: light-dark(#5b6470, #9aa4b2);
+  --color-line: light-dark(#e3e7ec, #262c35);
+  --color-card: light-dark(#f5f6f8, #161b22);
+  --color-page: light-dark(#ffffff, #0d1015);
+  --color-ok: light-dark(#00a05a, #34c784);
+  --color-warn: light-dark(#c77700, #ffb400);
+}
+:root {
+  color-scheme: light dark;
+  --p0: light-dark(#0a5cff, #5b93ff); --p1: light-dark(#e6261f, #ff6a63); --p2: light-dark(#7a3cff, #a98bff);
+  --p3: light-dark(#0b8f9c, #3cc9d6); --p4: light-dark(#c2185b, #f06292); --p5: light-dark(#5d6b00, #b8c94a);
+}
+html { -webkit-tap-highlight-color: transparent; }
+body { background: var(--color-page); color: var(--color-ink); font-family: var(--font-sans); overflow-x: clip; }
+input, select, button { font: inherit; }
+.field { @apply h-11 w-full rounded-xl border border-line bg-page px-3 text-base outline-none transition focus:border-[var(--c,var(--p0))] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--c,var(--p0))_20%,transparent)]; }
+.lbl { @apply grid gap-1 text-[13px] font-semibold text-mute; }
+.btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-page px-4 font-semibold transition hover:bg-card active:scale-[.98] disabled:opacity-50; }
+.btn-primary { @apply border-transparent bg-[var(--c,var(--color-ink))] text-page hover:bg-[var(--c,var(--color-ink))] hover:brightness-110; }
+.chip { @apply inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition; }
+:focus-visible { outline: 3px solid var(--p0); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
