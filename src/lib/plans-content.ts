@@ -1,7 +1,8 @@
 // Meal and workout plans for each pace, from the family meal plan doc.
 // Food rules for everyone: no seafood, no brinjal, no curd (or raita, chaas, lassi, kadhi);
 // no non-veg or eggs on Tuesday and Saturday; chicken and egg curries at dinner only.
-import type { PlanKey } from './model'
+import type { Diet, PlanKey } from './model'
+export type { Diet, Place } from './model'
 
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
 export type Day = (typeof DAYS)[number]
@@ -40,7 +41,6 @@ const STRICT: Menu = {
 }
 
 /* ---------- diet modes ---------- */
-export type Diet = 'both' | 'veg' | 'nonveg'
 export const DIETS: { id: Diet; label: string; hint: string }[] = [
   { id: 'both', label: 'Both', hint: 'Veg on Tue & Sat' },
   { id: 'veg', label: 'Veg', hint: 'No meat, no eggs' },
@@ -105,19 +105,19 @@ export interface PacePlan {
 
 export const MEAL_PLANS: Record<PlanKey, PacePlan> = {
   gentle: {
-    pace: '~0.35 kg a week', deficit: 'about 400 kcal a day below maintenance', example: 'Mom (88 kg, 51): 1,400–1,500 kcal a day',
+    pace: '~0.35 kg a week', deficit: 'about 400 kcal a day below maintenance', example: 'Add sex, height and birth year in Settings for your own number',
     protein: '75–85 g a day', water: '2.5–3 L a day', menu: BALANCED, dinnerBy: '8:00 pm',
     portions: [['Roti (medium, no ghee)', '1–1.5 per meal'], ['Cooked rice', '¾ cup'], ['Dal / rajma / chole', '1 bowl (150 ml)'], ['Chicken (boneless, cooked)', '100 g'], ['Eggs', '1–2'], ['Paneer', '75 g'], ['Sabzi', '1 bowl'], ['Salad', 'unlimited'], ['Oil + ghee', '3–4 tsp for the whole day']],
     rules: ['Never go below 1,300 kcal a day', 'Tea or coffee: max 2 cups, no sugar or ½ tsp', 'One relaxed meal a week (Sunday lunch), normal portion', 'Swap namkeen and biscuits for roasted chana, makhana or sprouts'],
   },
   standard: {
-    pace: '~0.55 kg a week', deficit: 'about 600 kcal a day below maintenance', example: 'Vivek (96 kg, 29): 1,900–2,000 kcal a day',
+    pace: '~0.55 kg a week', deficit: 'about 600 kcal a day below maintenance', example: 'Add sex, height and birth year in Settings for your own number',
     protein: '110–120 g a day', water: '3.5 L a day', menu: BALANCED, dinnerBy: '8:00 pm',
     portions: [['Roti (medium, no ghee)', '2 per meal'], ['Cooked rice', '1 cup'], ['Dal / rajma / chole', '1 bowl (200 ml)'], ['Chicken (boneless, cooked)', '150 g'], ['Eggs', '2–3'], ['Paneer', '100 g'], ['Sabzi', '1.5 bowls'], ['Salad', 'unlimited'], ['Oil + ghee', '3–4 tsp for the whole day']],
     rules: ['Tea or coffee: max 2 cups, no sugar or ½ tsp', 'Fill half the plate with salad and sabzi first', 'One relaxed meal a week (Sunday lunch), normal portion', 'No maida, fried snacks or cold drinks'],
   },
   strict: {
-    pace: '~0.75 kg a week', deficit: 'about 800 kcal a day below maintenance', example: 'Vivek (96 kg, 29): 1,700–1,800 kcal a day',
+    pace: '~0.75 kg a week', deficit: 'about 800 kcal a day below maintenance', example: 'Add sex, height and birth year in Settings for your own number',
     protein: '120–130 g a day', water: '3.5 L a day', menu: STRICT, dinnerBy: '7:30 pm',
     portions: [['Roti (medium, no ghee)', '2 at lunch, none at dinner (max 4 a day)'], ['Cooked rice', 'Sunday lunch only, 1 cup'], ['Dal / rajma / chole', '1 small bowl'], ['Chicken (boneless, cooked)', '150 g'], ['Eggs', '3 (breakfast: 1 whole + 2 whites)'], ['Paneer', '100 g'], ['Sabzi', '2 bowls'], ['Salad', 'unlimited'], ['Oil + ghee', '3 tsp for the whole day']],
     rules: ['Zero sugar: none in tea, no mithai, biscuits or juice', 'Dinner is protein + vegetables only, finished by 7:30 pm', 'No paratha, poori, bread or maida', 'No relaxed meal for the first 8 weeks', 'Never go below 1,600 kcal a day; if dizzy or weak, switch to Standard'],
@@ -177,7 +177,6 @@ export const WORKOUTS: Record<PlanKey, WorkoutPlan> = {
 }
 
 /* ---------- gym versions of each pace ---------- */
-export type Place = 'home' | 'gym'
 export const WORKOUTS_GYM: Record<PlanKey, WorkoutPlan> = {
   gentle: {
     who: 'Machines + low-impact cardio, knee-friendly', steps: '5,000 → 9,000 steps a day', strengthPerWeek: '3 gym sessions a week',

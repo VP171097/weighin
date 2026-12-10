@@ -1,46 +1,76 @@
-import { store } from './store'
+import { ApiError, api, store } from './store'
 import { toast } from '../components/ui'
-import { COLORS, fmt, iso, newId, type Entry, type Person, type PlanKey, type ProfileDoc } from './model'
+import { COLORS, fmt, iso, type Diet, type Entry, type Person, type Place, type PlanKey, type ProfileDoc, type SettingsDoc, type Sex } from './model'
 
-const failed = (e: unknown) => toast((e as Error).message === 'pin' ? 'Wrong PIN. Check the sync settings.' : 'Could not save. Check your connection and try again.', 'warn')
-
-export async function saveEntry(person: Person | { id: string; name: string }, wk: number, w: number, waist: number | null, note: string) {
-  const rec: Entry = {
-    person: person.id, wk, w: Math.round(w * 10) / 10,
-    waist: waist && waist > 0 ? Math.round(waist * 10) / 10 : null,
-    note: note.trim().slice(0, 140), at: new Date().toISOString(),
-  }
-  try { await store.write('entries', `${person.id}-${wk}`, rec); toast(`Saved ${person.name}, week ${wk}: ${fmt(rec.w)} kg`, 'ok') } catch (e) { failed(e) }
+export const errText = (e: unknown) => {
+  const { code: c, data } = e as ApiError
+  if (c === 'offline') return 'No connection. Check your internet and try again.'
+  if (c === 'signed_out') return 'You were signed out. Please sign in again.'
+  if (c === 'no_access') return 'You no longer have access to this profile.'
+  if (c === 'exists') return 'That phone number already has a profile. Use Import instead.'
+  if (c === 'bad_phone') return 'Enter a valid mobile number.'
+  if (c === 'bad_pin') return 'The PIN must be exactly 6 digits.'
+  if (c === 'bad_name') return 'Enter a first name.'
+  if (c === 'wrong_code') return 'That family code is not right. Ask whoever set up Weighin.'
+  if (c === 'wrong') return typeof data?.left === 'number' ? `Phone or PIN is not right. ${data.left} tr${data.left === 1 ? 'y' : 'ies'} left before a 15-minute lock.` : 'Phone or PIN is not right.'
+  if (c === 'locked') return `Too many wrong PINs. Try again after ${new Date(String(data?.until)).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}.`
+  if (c === 'too_many') return 'You can have up to 12 profiles.'
+  if (c === 'own_profile') return 'This is your own profile; it can only be deleted.'
+  return 'Something went wrong. Please try again.'
 }
+const failed = (e: unknown) => toast(errText(e), 'warn')
 
+export async function saveEntry(p: Person, wk: number, w: number, waist: number | null, note: string) {
+  const rec: Entry = { person: p.id, wk, w: Math.round(w * 10) / 10, waist: waist && waist > 0 ? Math.round(waist * 10) / 10 : null, note: note.trim().slice(0, 140), at: new Date().toISOString() }
+  try { await store.write('entries', `${p.id}-${wk}`, rec); toast(`Saved ${p.name}, week ${wk}: ${fmt(rec.w)} kg`, 'ok'); return true } catch (e) { failed(e); return false }
+}
 export async function deleteEntry(p: Person, wk: number) {
   try { await store.write('entries', `${p.id}-${wk}`, null); toast('Entry deleted') } catch (e) { failed(e) }
 }
 
-export interface PersonInput { name: string; plan: PlanKey; startDate: Date; start: number; goal: number }
+export interface PersonInput { name: string; plan: PlanKey; startDate: Date; start: number; goal: number; sex?: Sex; height?: number; birthYear?: number }
+export interface LoginInput { first: string; last: string; phone: string; pin: string }
 
-/** Creates a person (existing = undefined) or updates one. Returns the person's id. */
-export async function savePerson(existing: Person | undefined, all: Person[], v: PersonInput) {
-  const id = existing?.id ?? newId()
-  let color = existing?.color ?? 0
-  if (!existing) { const used = new Set(all.map(p => p.color)); while (used.has(color) && color < COLORS - 1) color++ }
-  const prof: ProfileDoc = { name: v.name, plan: v.plan, color, order: existing?.order ?? Math.max(0, ...all.map(p => p.order)) + 1 }
-  const old = existing?.entries.find(e => e.wk === 0)
+/** Creates a profile on the server (existing = undefined) or updates one. Returns its id, or null if it failed. */
+export async function savePerson(existing: Person | undefined, all: Person[], v: PersonInput, login?: LoginInput) {
   try {
-    await store.write('settings', id, { startDate: iso(v.startDate), goal: Math.round(v.goal * 10) / 10 })
+    const id = existing?.id ?? await store.createProfile(login!)
+    let color = existing?.color ?? 0
+    if (!existing) { const used = new Set(all.map(p => p.color)); while (used.has(color) && color < COLORS - 1) color++ }
+    const prev = (store.get().docs['profiles/' + id] || {}) as Partial<ProfileDoc>
+    const prof: ProfileDoc = { ...prev, name: v.name, plan: v.plan, color, order: existing?.order ?? Math.max(0, ...all.map(p => (p.order < 99 ? p.order : 0))) + 1 }
+    const settings: SettingsDoc = { ...(existing?.settings ?? {}), startDate: iso(v.startDate), goal: Math.round(v.goal * 10) / 10, sex: v.sex, height: v.height, birthYear: v.birthYear }
+    const old = existing?.entries.find(e => e.wk === 0)
     await store.write('profiles', id, prof)
-    await store.write('entries', `${id}-0`, { person: id, wk: 0, w: Math.round(v.start * 10) / 10, waist: old?.waist ?? null, note: old?.note || 'Starting weight', at: new Date().toISOString() } satisfies Entry)
-    toast(existing ? `${v.name} updated` : `${v.name} added. Next weigh-in in a week!`, 'ok')
-  } catch (e) { failed(e) }
-  return id
+    await store.write('settings', id, JSON.parse(JSON.stringify(settings)))
+    await store.write('entries', `${id}-0`, { person: id, wk: 0, w: Math.round(v.start * 10) / 10, waist: old?.waist ?? null, note: old?.note || 'Starting weight', at: old?.at ?? new Date().toISOString() } satisfies Entry)
+    toast(existing ? `${v.name} updated` : `${v.name} created. Next weigh-in in a week!`, 'ok')
+    return id
+  } catch (e) { failed(e); return null }
 }
 
-export async function wipePerson(p: Person, remove: boolean) {
+export async function changePin(p: Person, old: string, pin: string) {
+  try { await api('POST', `/api/p/${p.id}/pin`, { old, pin }); toast(`PIN changed for ${p.name}. Other devices signed in as ${p.name} are signed out.`, 'ok'); return true }
+  catch (e) { toast((e as ApiError).code === 'wrong' ? 'The current PIN is not right.' : errText(e), 'warn'); return false }
+}
+export async function revokeOthers(p: Person) {
+  try { await api('POST', `/api/p/${p.id}/revoke-others`); toast(`Only you (and ${p.name}'s own login) can see ${p.name} now. Change the PIN so they can't import it again.`, 'ok'); return true } catch (e) { failed(e); return false }
+}
+
+/** Saves one preference (diet, place) into the profile's settings, so it follows the profile to every device. */
+export async function setPref(p: Person, patch: { diet?: Diet; place?: Place }) {
+  try { await store.write('settings', p.id, { ...p.settings, ...patch }) } catch (e) { failed(e) }
+}
+
+/** Erase weigh-ins (except the start) and steps, keeping the profile. */
+export async function resetData(p: Person) {
   try {
-    for (const e of p.entries) await store.write('entries', `${p.id}-${e.wk}`, null)
+    for (const e of p.entries) if (e.wk > 0) await store.write('entries', `${p.id}-${e.wk}`, null)
     for (const k of Object.keys(store.get().docs)) if (k.startsWith(`steps/${p.id}-`)) await store.write('steps', k.slice(6), null)
-    await store.write('settings', p.id, null)
-    if (remove) await store.write('profiles', p.id, { name: p.name, plan: p.plan, color: p.color, order: p.order, deleted: true } satisfies ProfileDoc)
-    toast(remove ? `${p.name} removed` : `${p.name} reset. Set a new starting point to begin again.`, 'ok')
+    toast(`${p.name}: weigh-ins and steps cleared. Start weight kept.`, 'ok')
   } catch (e) { failed(e) }
+}
+
+export async function dropProfile(p: Person, everyone: boolean) {
+  try { await store.drop(p.id, everyone); toast(everyone ? `${p.name} deleted for everyone` : `${p.name} removed from your account`, 'ok'); return true } catch (e) { failed(e); return false }
 }

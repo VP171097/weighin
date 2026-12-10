@@ -4,13 +4,13 @@ import { Dumbbell, Footprints, HeartPulse, House, StretchHorizontal } from 'luci
 import { PLANS, type Person, type PlanKey } from '../lib/model'
 import { DAYS, EVERY_DAY, GYM_TIP, SAFETY, STRETCH, WORKOUTS, WORKOUTS_GYM, todayDay, type Place } from '../lib/plans-content'
 import { PacePicker } from './PacePicker'
-
-const PLACE_KEY = 'wlt-place-'
+import { setPref } from '../lib/actions'
 
 export default function Workouts({ person }: { person?: Person }) {
   const [pace, setPace] = useState<PlanKey>(person?.plan ?? 'standard')
-  const [place, setPlaceRaw] = useState<Place>(() => { try { return localStorage.getItem(PLACE_KEY + (person?.id ?? '')) === 'gym' ? 'gym' : 'home' } catch { return 'home' } })
-  const setPlace = (p: Place) => { setPlaceRaw(p); try { localStorage.setItem(PLACE_KEY + (person?.id ?? ''), p) } catch { /* private mode */ } }
+  const [localPlace, setLocalPlace] = useState<Place>('home')
+  const place = person?.place ?? localPlace
+  const setPlace = (pl: Place) => { if (person) setPref(person, { place: pl }); else setLocalPlace(pl) }
   const w = (place === 'gym' ? WORKOUTS_GYM : WORKOUTS)[pace], today = todayDay()
 
   return (

@@ -1,18 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { motion } from 'motion/react'
 import { Flame, Footprints, Minus, Plus, Target, Trophy } from 'lucide-react'
-import { col, dStr, iso, parseISO, today, type Person, type PlanKey } from '../lib/model'
+import { col, dStr, iso, parseISO, stepTarget, today, type Person } from '../lib/model'
 import { store, useStore } from '../lib/store'
 import { toast } from './ui'
+import { errText } from '../lib/actions'
 
 const DAY = 864e5
-// Daily step targets by plan pace and phase (weeks 1–4, 5–12, 13+), from the workout plan.
-const TARGETS: Record<PlanKey, [number, number, number]> = { gentle: [5000, 7000, 8500], standard: [7500, 10000, 11000], strict: [10000, 12000, 12500] }
-export function stepTarget(p: Person, d: Date) {
-  const wk = p.startDate ? Math.max(0, Math.floor((d.getTime() - p.startDate.getTime()) / (7 * DAY))) : 0
-  const t = TARGETS[p.plan]
-  return wk < 4 ? t[0] : wk < 12 ? t[1] : t[2]
-}
 interface StepDoc { person: string; date: string; steps: number; at: string }
 const fmtN = (n: number) => n.toLocaleString('en-IN')
 
@@ -58,7 +52,7 @@ export default function Steps({ people }: { people: Person[] }) {
       await store.write('steps', id, n === 0 ? null : { person: p!.id, date, steps: n, at: new Date().toISOString() } satisfies StepDoc)
       setVal(''); toast(n ? `${fmtN(n)} steps saved for ${dStr(sel_d, false)}` : 'Steps cleared', 'ok')
     } catch (e) {
-      toast((e as Error).message.startsWith('http 400') ? 'Your sync server needs an update to save steps: run "wrangler deploy" again (see README).' : 'Could not save. Check your connection.', 'warn')
+      toast(errText(e), 'warn')
     }
   }
   const submit = (e: FormEvent) => { e.preventDefault(); const n = parseInt(val.replace(/[^0-9]/g, ''), 10); if (!Number.isFinite(n)) return toast('Enter your step count.', 'warn'); save(n) }

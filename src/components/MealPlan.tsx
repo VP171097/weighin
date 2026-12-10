@@ -1,18 +1,18 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Ban, Droplets, Flame, Leaf, Drumstick, Repeat } from 'lucide-react'
-import { PLANS, type Person, type PlanKey } from '../lib/model'
+import { PLANS, calories, type Person, type PlanKey } from '../lib/model'
 import { DAYS, DIETS, MEAL_PLANS, NEVER_FOR, SWAPS, dayMeals, isNonVeg, menuFor, portionsFor, todayDay, type Day, type Diet } from '../lib/plans-content'
 import { PacePicker } from './PacePicker'
-
-const DIET_KEY = 'wlt-diet-'
+import { setPref } from '../lib/actions'
 
 export default function MealPlan({ person }: { person?: Person }) {
   const [pace, setPace] = useState<PlanKey>(person?.plan ?? 'standard')
   const [day, setDay] = useState<Day>(todayDay())
-  const [diet, setDietRaw] = useState<Diet>(() => { try { const v = localStorage.getItem(DIET_KEY + (person?.id ?? '')); return v === 'veg' || v === 'nonveg' ? v : 'both' } catch { return 'both' } })
-  const setDiet = (d: Diet) => { setDietRaw(d); try { localStorage.setItem(DIET_KEY + (person?.id ?? ''), d) } catch { /* private mode */ } }
-  const plan = MEAL_PLANS[pace], menu = menuFor(pace, diet), today = todayDay()
+  const [localDiet, setLocalDiet] = useState<Diet>('both')
+  const diet = person?.diet ?? localDiet
+  const setDiet = (d: Diet) => { if (person) setPref(person, { diet: d }); else setLocalDiet(d) }
+  const plan = MEAL_PLANS[pace], menu = menuFor(pace, diet), today = todayDay(), cal = person ? calories(person, pace) : null
   const meals = dayMeals(plan, day, menu), vegDay = (d: Day) => !menu[d].some(isNonVeg), veg = vegDay(day)
 
   return (
@@ -32,7 +32,7 @@ export default function MealPlan({ person }: { person?: Person }) {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        {[[Flame, 'Calories', plan.deficit, plan.example], [Drumstick, 'Protein', plan.protein, diet === 'veg' ? 'paneer, soya, tofu, dal, sprouts' : 'paneer, dal, sprouts, chicken, eggs'], [Droplets, 'Water', plan.water, 'a glass before each meal']].map(([I, t, v, s]) => {
+        {[[Flame, 'Calories', cal ? `${cal.target.toLocaleString('en-IN')} kcal a day` : plan.deficit, cal ? `${plan.deficit}; maintenance ≈ ${cal.maintenance.toLocaleString('en-IN')}` : plan.example], [Drumstick, 'Protein', cal ? `about ${cal.protein} g a day` : plan.protein, diet === 'veg' ? 'paneer, soya, tofu, dal, sprouts' : 'paneer, dal, sprouts, chicken, eggs'], [Droplets, 'Water', cal ? `about ${cal.water} L a day` : plan.water, 'a glass before each meal']].map(([I, t, v, s]) => {
           const Icon = I as typeof Flame
           return <div key={t as string} className="rounded-2xl bg-card p-4"><div className="flex items-center gap-2 text-[13px] font-semibold text-mute"><Icon size={16} />{t as string}</div><div className="mt-1 text-lg font-extrabold">{v as string}</div><div className="text-[13px] text-mute">{s as string}</div></div>
         })}
@@ -85,7 +85,7 @@ export default function MealPlan({ person }: { person?: Person }) {
         <h3 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><Repeat size={18} /> Easy swaps (same slot, same day type)</h3>
         <dl className="grid gap-3 sm:grid-cols-2">{SWAPS.filter(([k]) => diet !== 'veg' || !/^Non-veg/.test(k)).map(([k, v]) => <div key={k}><dt className="font-bold">{k}</dt><dd className="text-mute">{v}</dd></div>)}</dl>
       </section>
-      <p className="text-[13px] text-mute">Calorie figures are estimates from age, height and weight; the examples are for the family members the plan was written for. A dietitian can fine-tune it for anyone with a health condition.</p>
+      <p className="text-[13px] text-mute">Calorie targets are estimates (Mifflin-St Jeor, light activity) from the sex, height, birth year and latest weight in Settings. A dietitian can fine-tune them for anyone with a health condition.</p>
     </div>
   )
 }

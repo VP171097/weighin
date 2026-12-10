@@ -35,7 +35,7 @@ export function LogForm({ people, pick }: { people: Person[]; pick: { id: string
 
   return (
     <form onSubmit={submit} style={{ ['--c' as string]: c }} className="grid gap-4 rounded-3xl bg-card p-5 md:grid-cols-[1fr_1fr] lg:grid-cols-[1.2fr_1.3fr_.8fr_1.4fr_auto] lg:items-end">
-      <div className="md:col-span-2 lg:col-span-5">
+      {ready.length > 1 && <div className="md:col-span-2 lg:col-span-5">
         <div className="lbl mb-1">Who</div>
         <div className="flex flex-wrap gap-1.5">
           {ready.map(x => (
@@ -43,7 +43,7 @@ export function LogForm({ people, pick }: { people: Person[]; pick: { id: string
               className="chip border border-line" style={x.id === p.id ? { background: col(x.color), color: 'var(--color-page)', borderColor: 'transparent' } : undefined}>{x.name}</button>
           ))}
         </div>
-      </div>
+      </div>}
       <label className="lbl">Week
         <select className="field" value={wk} onChange={e => setWk(+e.target.value)}>
           {weeks.map(i => <option key={i} value={i}>Week {i}{i === 0 ? ' (start)' : ''} · {wday(dOf(p, i))} {dStr(dOf(p, i))}</option>)}
