@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Dumbbell, Footprints, LineChart, Plus, Settings as Gear, UserRound, Utensils, WifiOff } from 'lucide-react'
+import { Dumbbell, Footprints, LineChart, Plus, Settings as Gear, Trophy, UserRound, Utensils, WifiOff } from 'lucide-react'
 import { buildPeople, col } from './lib/model'
 import { store, useStore } from './lib/store'
 import { PersonForm } from './components/PersonForm'
@@ -19,6 +19,7 @@ const Steps = lazy(() => import('./components/Steps'))
 const MealPlan = lazy(() => import('./components/MealPlan'))
 const Workouts = lazy(() => import('./components/Workouts'))
 const Settings = lazy(() => import('./components/Settings'))
+const Progress = lazy(() => import('./components/Progress'))
 const AddProfile = lazy(() => import('./components/AddProfile'))
 
 const TABS = [
@@ -26,9 +27,10 @@ const TABS = [
   { id: 'steps', label: 'Steps', Icon: Footprints },
   { id: 'meals', label: 'Meals', Icon: Utensils },
   { id: 'workouts', label: 'Workouts', Icon: Dumbbell },
+  { id: 'progress', label: 'Progress', Icon: Trophy },
 ] as const
 type Page = (typeof TABS)[number]['id'] | 'settings' | 'add'
-const PAGES: Page[] = ['tracker', 'steps', 'meals', 'workouts', 'settings', 'add']
+const PAGES: Page[] = ['tracker', 'steps', 'meals', 'workouts', 'progress', 'settings', 'add']
 const pageFromHash = (): Page => (PAGES.find(p => '#' + p === location.hash) ?? 'tracker')
 const ACTIVE_KEY = 'wlt-active', NONE = 'none'
 const fade = { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 }, transition: { duration: .2 } }
@@ -134,6 +136,8 @@ function SignedIn() {
             {page === 'steps' && view !== NONE && <Steps people={shown} />}
             {page === 'meals' && view !== NONE && <MealPlan key={view} person={person} />}
             {page === 'workouts' && view !== NONE && <Workouts key={view} person={person} />}
+            {page === 'progress' && person?.ready && <Progress p={person} />}
+            {page === 'progress' && view !== NONE && !person?.ready && <p className="rounded-3xl bg-card p-6 text-mute">{view === EVERYONE ? 'Pick one profile from the menu to see its badges, weekly summary and photos.' : 'Set a starting point first.'}</p>}
             {page === 'settings' && <Settings p={person} all={people} onRemoved={() => { setActive(NONE); go('tracker') }} onReset={() => go('tracker')} />}
             {page === 'add' && <AddProfile all={people} onDone={id => { if (id) setActive(id); go('tracker') }} />}
           </Suspense>

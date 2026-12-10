@@ -41,15 +41,16 @@ export function ConfirmButton({ label, confirm, onConfirm, className = '' }: { l
 }
 
 /* ---------- a number that counts to its new value ---------- */
+const show = (v: number, digits: number) => digits === 0 ? Math.round(v).toLocaleString('en-IN') : (Math.round(v * 10 ** digits) / 10 ** digits).toFixed(digits).replace(/\.0$/, '')
 export function Num({ value, digits = 1 }: { value: number; digits?: number }) {
   const ref = useRef<HTMLSpanElement>(null), prev = useRef(value)
   useEffect(() => {
     const el = ref.current; if (!el) return
-    const c = animate(prev.current, value, { duration: .6, ease: 'easeOut', onUpdate: v => { el.textContent = (Math.round(v * 10 ** digits) / 10 ** digits).toFixed(digits).replace(/\.0$/, '') } })
+    const c = animate(prev.current, value, { duration: .6, ease: 'easeOut', onUpdate: v => { el.textContent = show(v, digits) } })
     prev.current = value
     return () => c.stop()
   }, [value, digits])
-  return <span ref={ref}>{(Math.round(value * 10 ** digits) / 10 ** digits).toFixed(digits).replace(/\.0$/, '')}</span>
+  return <span ref={ref}>{show(value, digits)}</span>
 }
 
 /* ---------- element width, for drawing SVG at real size ---------- */
