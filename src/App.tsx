@@ -11,6 +11,8 @@ import { Hero, Overview } from './components/Home'
 import { EVERYONE, ProfileMenu } from './components/ProfileMenu'
 import { Toasts } from './components/ui'
 import Auth from './components/Auth'
+import { QuickLog } from './components/QuickLog'
+import { Celebration } from './components/celebrate'
 
 // Pages other than Home load only when opened, so the app starts fast.
 const Steps = lazy(() => import('./components/Steps'))
@@ -110,7 +112,7 @@ function SignedIn() {
             </section>
           ) : (
             <>
-              <Hero p={person} go={go} />
+              <Hero p={person} go={go} people={people.filter(x => x.ready)} switchTo={setActive} />
               <section id="log" className="mt-12 scroll-mt-20"><h2 className="mb-4 text-2xl font-extrabold">Log a weigh-in</h2><LogForm key={person.id} people={shown} pick={pick} /></section>
               <section className="mt-12"><h2 className="mb-4 text-2xl font-extrabold">Planned vs actual weight</h2><Chart people={shown} /></section>
               <section className="mt-12"><h2 className="mb-4 text-2xl font-extrabold">Weekly log</h2>
@@ -137,6 +139,8 @@ function SignedIn() {
           </Suspense>
         </motion.main>
       </AnimatePresence>
+      {person?.ready && page !== 'add' && page !== 'settings' && <QuickLog key={person.id} p={person} />}
+      <Celebration />
       <Toasts />
     </div>
   )

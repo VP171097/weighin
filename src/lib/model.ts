@@ -114,3 +114,16 @@ export function stepTarget(p: Person, d: Date) {
   const t = STEP_TARGETS[p.plan]
   return wk < 4 ? t[0] : wk < 12 ? t[1] : t[2]
 }
+
+/** One day's log for a person: steps, water (glasses of 250 ml) and sleep (hours). Stored as steps/<person>-<YYYY-MM-DD>. */
+export interface DailyDoc { person: string; date: string; steps?: number; water?: number; sleep?: number; at: string }
+export const dailyOf = (docs: Docs, pid: string, date: string) => (docs[`steps/${pid}-${date}`] || null) as DailyDoc | null
+/** Water target in glasses: from personal calories if set, else 12 (3 L). */
+export const waterGoal = (p: Person) => { const c = calories(p); return Math.round(((c?.water ?? 3) * 1000) / 250) }
+
+/** Checkpoints (kg) a weigh-in newly passes compared with the previous lowest weight; used for celebrations. */
+export function crossed(p: Person, newW: number) {
+  if (!p.ready) return []
+  const prevBest = Math.min(...p.entries.map(e => e.w))
+  return points(p).slice(1).map(([, k]) => k).filter(k => newW <= k + 1e-9 && prevBest > k + 1e-9)
+}

@@ -2,7 +2,10 @@ import { motion } from 'motion/react'
 import { ArrowRight, CalendarCheck, CalendarClock, Dumbbell, Flame, Footprints, Plus, Utensils } from 'lucide-react'
 import { PLANS, calories, col, curWk, dOf, dStr, fmt, horizon, iso, stats, stepTarget, today, wday, type Person } from '../lib/model'
 import { WORKOUTS, WORKOUTS_GYM, MEAL_PLANS, dayMeals, effectiveMenu, todayDay } from '../lib/plans-content'
-import { store, useStore } from '../lib/store'
+import { useStore } from '../lib/store'
+import { saveDaily } from '../lib/actions'
+import { celebrate } from './celebrate'
+import { openQuickLog } from './QuickLog'
 import { RouteLine } from './RouteLine'
 import { Num, toast } from './ui'
 
@@ -18,7 +21,7 @@ function nextMeal(p: Person) {
   return meals.find(m => m.slot === slot) ?? meals[1]
 }
 
-export function Hero({ p, go }: { p: Person; go: (t: Tab) => void }) {
+export function Hero({ p, go, people = [p], switchTo }: { p: Person; go: (t: Tab) => void; people?: Person[]; switchTo?: (id: string) => void }) {
   const snap = useStore()
   const s = stats(p), c = col(p.color), cal = calories(p)
   const cw = curWk(p), loggedThisWeek = p.entries.some(e => e.wk === cw && cw > 0), dueWk = loggedThisWeek ? cw + 1 : Math.max(1, cw)
@@ -26,15 +29,31 @@ export function Hero({ p, go }: { p: Person; go: (t: Tab) => void }) {
   const tKey = iso(today()), steps = ((snap.docs[`steps/${p.id}-${tKey}`] as { steps?: number } | undefined)?.steps) ?? 0, stTarget = stepTarget(p, today())
   const meal = nextMeal(p), workout = (p.place === 'gym' ? WORKOUTS_GYM : WORKOUTS)[p.plan].week[todayDay()]
   const addSteps = async (n: number) => {
-    try { await store.write('steps', `${p.id}-${tKey}`, { person: p.id, date: tKey, steps: steps + n, at: new Date().toISOString() }); toast(`${(steps + n).toLocaleString('en-IN')} steps today`, 'ok') }
-    catch { toast('Could not save steps. Check your connection.', 'warn') }
+    if (await saveDaily(p, tKey, { steps: steps + n })) {
+      toast(`${(steps + n).toLocaleString('en-IN')} steps today`, 'ok')
+      if (steps < stTarget && steps + n >= stTarget) celebrate('steps', `Step target hit! ${(steps + n).toLocaleString('en-IN')} steps`)
+    }
   }
   const R = 26, C = 2 * Math.PI * R, sp = Math.min(1, steps / stTarget)
 
   return (
     <div className="grid gap-5">
-      <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-[28px] p-5 text-white sm:p-7"
-        style={{ background: `linear-gradient(135deg, ${c}, color-mix(in srgb, ${c} 55%, #0b1020))` }}>
+      {(overdue || dueToday) && (
+        <motion.button type="button" onClick={() => openQuickLog('weight')} initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
+          className="flex items-center gap-3 rounded-2xl bg-warn/15 px-4 py-3 text-left font-semibold text-warn">
+          <motion.span animate={{ rotate: [0, -14, 14, -8, 0] }} transition={{ repeat: Infinity, repeatDelay: 2.5, duration: .7 }}><CalendarClock size={22} /></motion.span>
+          <span className="flex-1">{dueToday ? `Today is weigh-in day for ${p.first}.` : `Week ${dueWk} weigh-in is waiting.`} Weigh before breakfast.</span>
+          <span className="rounded-full bg-warn px-3 py-1 text-[13px] text-page">Log now</span>
+        </motion.button>
+      )}
+      <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="relative touch-pan-y overflow-hidden rounded-[28px] p-5 text-white select-none sm:p-7"
+        style={{ background: `linear-gradient(135deg, ${c}, color-mix(in srgb, ${c} 55%, #0b1020))` }}
+        drag={people.length > 1 ? 'x' : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={.35}
+        onDragEnd={(_, i) => {
+          if (!switchTo || people.length < 2 || (Math.abs(i.offset.x) < 80 && Math.abs(i.velocity.x) < 500)) return
+          const at = people.findIndex(x => x.id === p.id), step = i.offset.x < 0 ? 1 : -1
+          switchTo(people[(at + step + people.length) % people.length].id)
+        }}>
         <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-white/15 blur-2xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -52,6 +71,12 @@ export function Hero({ p, go }: { p: Person; go: (t: Tab) => void }) {
           ))}
         </div>
         <div className="relative mt-3 rounded-2xl bg-white/95 px-2 text-ink dark:bg-[#0d1015]/90"><RouteLine p={p} /></div>
+        {people.length > 1 && (
+          <div className="relative mt-3 flex items-center justify-center gap-1.5" aria-label="Swipe to switch profile">
+            {people.map(x => <button key={x.id} type="button" aria-label={x.name} onClick={() => switchTo?.(x.id)} className={`h-2 rounded-full transition-all ${x.id === p.id ? 'w-6 bg-white' : 'w-2 bg-white/45'}`} />)}
+            <span className="ml-2 text-[12px] text-white/70 max-sm:hidden">swipe or tap to switch</span>
+          </div>
+        )}
         <p className="relative mt-3 text-[14px] text-white/85">
           {s.eta === 'reached' ? `Goal reached! ${fmt(p.goal)} kg.` : s.eta ? `At this pace you'll reach ${fmt(p.goal)} kg by ${dStr(s.eta)} · plan says ${dStr(dOf(p, horizon(p)))}` : `Plan reaches ${fmt(p.goal)} kg by ${dStr(dOf(p, horizon(p)))}`}
           {p.entries.length > 1 && <> · week {s.last.wk}: {Math.abs(s.diff) < .05 ? 'on plan' : s.diff < 0 ? `${fmt(-s.diff)} kg ahead` : `${fmt(s.diff)} kg ${s.diff > 2 ? 'behind' : 'above'} plan`}</>}
@@ -61,7 +86,7 @@ export function Hero({ p, go }: { p: Person; go: (t: Tab) => void }) {
       <section>
         <h3 className="mb-3 text-lg font-extrabold">Today · {wday(today())} {dStr(today(), false)}</h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <motion.button {...tile} transition={{ delay: .05 }} type="button" onClick={() => document.getElementById('log')?.scrollIntoView({ behavior: 'smooth' })}
+          <motion.button {...tile} transition={{ delay: .05 }} type="button" onClick={() => openQuickLog('weight')}
             className={`group flex flex-col rounded-3xl p-4 text-left transition hover:-translate-y-0.5 hover:shadow-lg ${overdue || dueToday ? 'bg-warn/15' : 'bg-card'}`}>
             <span className="flex items-center gap-2 text-[13px] font-bold text-mute">{loggedThisWeek ? <CalendarCheck size={16} className="text-ok" /> : <CalendarClock size={16} />} Weigh-in</span>
             <span className="mt-2 text-lg leading-snug font-extrabold">{loggedThisWeek ? `Week ${cw} done ✓` : overdue ? `Week ${dueWk} is due` : dueToday ? 'Due today' : `Next: ${wday(dueDate)} ${dStr(dueDate, false)}`}</span>

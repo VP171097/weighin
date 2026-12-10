@@ -17,7 +17,7 @@ export function LogForm({ people, pick }: { people: Person[]; pick: { id: string
   useEffect(() => { if (pick) { setWho(pick.id); setWk(pick.wk) } }, [pick])
   useEffect(() => { if (p && !pick) setWk(Math.min(curWk(p), max)) }, [p?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    setW(existing ? String(existing.w) : ''); setWaist(existing?.waist ? String(existing.waist) : ''); setNote(existing?.note ?? '')
+    setW(existing ? String(existing.w) : p ? String(p.entries.at(-1)?.w ?? '') : ''); setWaist(existing?.waist ? String(existing.waist) : ''); setNote(existing?.note ?? '')
   }, [p?.id, wk, existing?.at]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const weeks = useMemo(() => p ? Array.from({ length: max + 1 }, (_, i) => i) : [], [p, max])

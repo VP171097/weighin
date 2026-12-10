@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { KeyRound, LogOut, ShieldCheck, Trash2, UserCog, UserMinus, Users, RotateCcw } from 'lucide-react'
+import { BellRing, CalendarPlus, KeyRound, LogOut, ShieldCheck, Trash2, UserCog, UserMinus, Users, RotateCcw } from 'lucide-react'
+import { downloadIcs, reminderIcs } from '../lib/reminders'
+import { curWk, dOf, wday } from '../lib/model'
 import { col, type Person } from '../lib/model'
 import { api, store, useStore } from '../lib/store'
 import { changePin, dropProfile, resetData, revokeOthers } from '../lib/actions'
@@ -47,6 +49,20 @@ export default function Settings({ p, all, onRemoved, onReset }: { p?: Person; a
           <Card icon={<UserCog size={20} />} title="Profile details">
             <div style={{ ['--c' as string]: col(p.color) }}><PersonForm key={p.id + (p.settings.startDate ?? '')} p={p} all={all} onDone={() => undefined} submitLabel="Save changes" /></div>
           </Card>
+
+          {p.ready && (
+            <Card icon={<BellRing size={20} />} title="Reminders">
+              <p className="mb-3 text-[14px] text-mute">Adds a repeating reminder to {p.id === snap.self ? 'your' : `${p.first}'s`} phone calendar, which then notifies on time. Open the downloaded file and tap Add.</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn" onClick={() => { const d = dOf(p, curWk(p) + 1); downloadIcs('weighin-weekly-weigh-in.ics', reminderIcs({ title: `Weighin: weigh-in day (${p.first})`, note: 'Weigh yourself before breakfast, then log it in Weighin.', first: d, hour: 7, minute: 30, weekly: true, url: location.origin + location.pathname })); toast('Reminder file downloaded. Open it to add to your calendar.', 'ok') }}>
+                  <CalendarPlus size={16} /> Weekly weigh-in · {p.startDate ? wday(dOf(p, 1)) : ''} 7:30 am
+                </button>
+                <button type="button" className="btn" onClick={() => { downloadIcs('weighin-daily-log.ics', reminderIcs({ title: `Weighin: log steps & water (${p.first})`, note: "Log today's steps and water in Weighin.", first: new Date(), hour: 21, minute: 0, weekly: false, url: location.origin + location.pathname })); toast('Reminder file downloaded. Open it to add to your calendar.', 'ok') }}>
+                  <CalendarPlus size={16} /> Daily steps &amp; water · 9:00 pm
+                </button>
+              </div>
+            </Card>
+          )}
 
           <Card icon={<KeyRound size={20} />} title={`${isSelf ? 'Your' : `${p.first}'s`} PIN`}>
             <form onSubmit={pinSubmit} className="grid gap-4">

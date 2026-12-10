@@ -1,6 +1,6 @@
 import { ApiError, api, store } from './store'
 import { toast } from '../components/ui'
-import { COLORS, fmt, iso, type Diet, type Entry, type Person, type Place, type PlanKey, type ProfileDoc, type SettingsDoc, type Sex } from './model'
+import { COLORS, dailyOf, fmt, iso, type DailyDoc, type Diet, type Entry, type Person, type Place, type PlanKey, type ProfileDoc, type SettingsDoc, type Sex } from './model'
 
 export const errText = (e: unknown) => {
   const { code: c, data } = e as ApiError
@@ -24,6 +24,15 @@ export async function saveEntry(p: Person, wk: number, w: number, waist: number 
   const rec: Entry = { person: p.id, wk, w: Math.round(w * 10) / 10, waist: waist && waist > 0 ? Math.round(waist * 10) / 10 : null, note: note.trim().slice(0, 140), at: new Date().toISOString() }
   try { await store.write('entries', `${p.id}-${wk}`, rec); toast(`Saved ${p.name}, week ${wk}: ${fmt(rec.w)} kg`, 'ok'); return true } catch (e) { failed(e); return false }
 }
+/** Merge a change into a day's log (steps / water / sleep) without wiping the other values. */
+export async function saveDaily(p: Person, date: string, patch: Partial<Pick<DailyDoc, 'steps' | 'water' | 'sleep'>>, quiet = false) {
+  const old = dailyOf(store.get().docs, p.id, date)
+  const next: DailyDoc = { ...(old ?? {}), ...patch, person: p.id, date, at: new Date().toISOString() }
+  for (const k of ['steps', 'water', 'sleep'] as const) if (next[k] != null && !(next[k]! > 0)) delete next[k]
+  const empty = next.steps == null && next.water == null && next.sleep == null
+  try { await store.write('steps', `${p.id}-${date}`, empty ? null : next); return true } catch (e) { if (!quiet) failed(e); return false }
+}
+
 export async function deleteEntry(p: Person, wk: number) {
   try { await store.write('entries', `${p.id}-${wk}`, null); toast('Entry deleted') } catch (e) { failed(e) }
 }

@@ -2,9 +2,10 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { motion } from 'motion/react'
 import { Flame, Footprints, Minus, Plus, Target, Trophy } from 'lucide-react'
 import { col, dStr, iso, parseISO, stepTarget, today, type Person } from '../lib/model'
-import { store, useStore } from '../lib/store'
+import { useStore } from '../lib/store'
 import { toast } from './ui'
-import { errText } from '../lib/actions'
+import { saveDaily } from '../lib/actions'
+import { celebrate } from './celebrate'
 
 const DAY = 864e5
 interface StepDoc { person: string; date: string; steps: number; at: string }
@@ -47,12 +48,10 @@ export default function Steps({ people }: { people: Person[] }) {
 
   async function save(steps: number) {
     const n = Math.max(0, Math.min(100000, Math.round(steps)))
-    const id = `${p!.id}-${date}`
-    try {
-      await store.write('steps', id, n === 0 ? null : { person: p!.id, date, steps: n, at: new Date().toISOString() } satisfies StepDoc)
+    const before = cur
+    if (await saveDaily(p!, date, { steps: n })) {
       setVal(''); toast(n ? `${fmtN(n)} steps saved for ${dStr(sel_d, false)}` : 'Steps cleared', 'ok')
-    } catch (e) {
-      toast(errText(e), 'warn')
+      if (before < target && n >= target) celebrate('steps', `Step target hit! ${fmtN(n)} steps`)
     }
   }
   const submit = (e: FormEvent) => { e.preventDefault(); const n = parseInt(val.replace(/[^0-9]/g, ''), 10); if (!Number.isFinite(n)) return toast('Enter your step count.', 'warn'); save(n) }
