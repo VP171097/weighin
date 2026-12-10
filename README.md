@@ -6,11 +6,14 @@ Weighin is a fast, installable weekly weight-loss tracker for the family. Each p
 
 ## Features
 
+- Profile switcher in the top corner: pick a person (or Everyone) and the whole app follows them; add profiles from the same menu. Each device remembers its choice.
 - Add, edit, reset or remove any number of people (up to 8), each with their own colour
 - Three plan paces from the meal plan: gentle (~0.35 kg/week), standard (~0.55), stricter (~0.75), scaled to each person's start and goal
 - Progress line with 4-week checkpoints, "ahead / behind plan", and a projected goal date at the current pace
 - Interactive chart: hover or tap any week, toggle people on and off
 - Weekly log with change, difference from plan, waist and notes
+- **Meal plan** tab for each pace (gentle, standard, stricter): today's meals by time, veg days marked, portions, rules and swaps
+- **Workouts** tab for each pace: this week's schedule with today highlighted, walking phases, strength circuits and stretches
 - Installable on phones (PWA), works offline, loads from cache after the first visit
 - Light and dark mode follow the device setting
 - Optional sync across devices through a Cloudflare Worker + D1 database (free plan), protected by a PIN
@@ -89,7 +92,8 @@ src/
   lib/model.ts            plans, people, targets and projections
   lib/store.ts            document store (Cloudflare Worker or browser storage)
   lib/actions.ts          save / delete / reset / remove
-  components/             cards, progress line, forms, chart, log, sync panel
+  lib/plans-content.ts    meal and workout plans for each pace
+  components/             profile menu, cards, progress line, forms, chart, log, meal plan, workouts, sync panel
 worker/
   src/index.js            Cloudflare Worker API
   schema.sql              D1 table

@@ -7,7 +7,8 @@ import { ConfirmButton, Num } from './ui'
 
 export function PersonCard({ p, onEdit }: { p: Person; onEdit: () => void }) {
   const s = stats(p), c = col(p.color)
-  const logged = p.entries.some(e => e.wk === curWk(p)), next = Math.max(1, curWk(p) + (logged ? 1 : 0))
+  // Next weigh-in: this week's if it isn't logged yet (shown as due), otherwise next week's.
+  const cw = curWk(p), logged = p.entries.some(e => e.wk === cw), next = cw === 0 || logged ? cw + 1 : cw, due = next === cw
   const ahead = s.diff < -0.05, behind = s.diff > 2
   return (
     <>
@@ -21,7 +22,7 @@ export function PersonCard({ p, onEdit }: { p: Person; onEdit: () => void }) {
       </div>
       <RouteLine p={p} />
       {p.entries.length < 2 ? (
-        <p className="font-semibold text-mute">Starting point set. Next weigh-in: {wday(dOf(p, next))} {dStr(dOf(p, next))}.</p>
+        <p className="font-semibold text-mute">Starting point set. {due ? `Week ${next} weigh-in is due (${wday(dOf(p, next))} ${dStr(dOf(p, next))}).` : `Next weigh-in: ${wday(dOf(p, next))} ${dStr(dOf(p, next))}.`}</p>
       ) : (
         <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
           <span>Week {s.last.wk}:</span>
