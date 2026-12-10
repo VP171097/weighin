@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "weight-tracker"
-database_id = "PASTE_YOUR_DATABASE_ID_HERE"
+database_id = "7e1520fc-1ffc-4198-b7a8-6b1e389353a1"
 
 [vars]
 # The site allowed to call this API (your GitHub Pages origin, no trailing slash).
