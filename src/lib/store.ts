@@ -15,7 +15,7 @@ export function setConf(c: SyncConf | null) {
 }
 
 async function call(conf: SyncConf, method: string, path: string, body?: unknown) {
-  const r = await fetch(conf.url.replace(/\/+$/, '') + path, {
+  const r = await fetch(cleanUrl(conf.url) + path, {
     method,
     headers: { 'X-PIN': conf.pin, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
@@ -25,8 +25,21 @@ async function call(conf: SyncConf, method: string, path: string, body?: unknown
   return r.status === 204 ? null : r.json()
 }
 
-export async function testConf(conf: SyncConf): Promise<'ok' | 'pin' | 'network'> {
-  try { await call(conf, 'GET', '/api/state'); return 'ok' } catch (e) { return (e as Error).message === 'pin' ? 'pin' : 'network' }
+/** Tidy what people paste: add https://, drop a trailing /api/... or slash, trim spaces. */
+export function cleanUrl(raw: string) {
+  let u = raw.trim().replace(/\s+/g, '')
+  if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u
+  return u.replace(/\/api(\/.*)?$/i, '').replace(/\/+$/, '')
+}
+
+export type TestResult = { ok: true } | { ok: false; why: 'pin' | 'unreachable' | 'http'; status?: number; detail?: string }
+export async function testConf(conf: SyncConf): Promise<TestResult> {
+  let r: Response
+  try { r = await fetch(conf.url + '/api/state', { headers: { 'X-PIN': conf.pin } }) }
+  catch (e) { return { ok: false, why: 'unreachable', detail: (e as Error).message } }
+  if (r.status === 401) return { ok: false, why: 'pin' }
+  if (!r.ok) return { ok: false, why: 'http', status: r.status }
+  return { ok: true }
 }
 
 class DocStore {
