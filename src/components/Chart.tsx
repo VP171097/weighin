@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { col, dOf, dStr, fmt, horizon, points, target, type Person } from '../lib/model'
+import { col, dOf, dStr, fmt, horizon, points, target, trend, type Person } from '../lib/model'
 import { useWidth } from './ui'
 import { Empty } from './Empty'
 import { openQuickLog } from './QuickLog'
@@ -9,6 +9,7 @@ import { openQuickLog } from './QuickLog'
 export function Chart({ people }: { people: Person[] }) {
   const [ref, W] = useWidth<HTMLDivElement>()
   const [hide, setHide] = useState<Record<string, boolean>>({})
+  const [showTrend, setShowTrend] = useState(true)
   const [hover, setHover] = useState<number | null>(null)
   const ppl = people.filter(p => p.ready)
   const shown = ppl.filter(p => !hide[p.id])
@@ -43,7 +44,10 @@ export function Chart({ people }: { people: Person[] }) {
             <span className="h-[3px] w-5 rounded" style={{ background: col(p.color) }} />{p.name}
           </button>
         ))}
-        <span className="ml-auto self-center text-[13px] text-mute">solid = actual · dashed = plan</span>
+        <button type="button" onClick={() => setShowTrend(v => !v)} aria-pressed={showTrend} className={`chip border border-line ${showTrend ? '' : 'opacity-45'}`}>
+          <span className="h-[5px] w-5 rounded-full bg-mute/50" />Trend
+        </button>
+        <span className="ml-auto self-center text-[13px] text-mute">solid = actual · dashed = plan · soft = trend</span>
       </div>
       <div ref={ref} className="relative rounded-3xl bg-card p-2" style={{ height: H + 16 }}>
         {W > 0 && (
@@ -65,6 +69,8 @@ export function Chart({ people }: { people: Person[] }) {
               return (
                 <g key={p.id}>
                   <path d={path(points(p))} fill="none" stroke={c} strokeWidth={2} strokeDasharray="6 5" opacity={.55} />
+                  {showTrend && p.entries.length > 2 && <motion.path d={path(trend(p))} fill="none" stroke={c} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" opacity={.18}
+                    initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2, ease: 'easeOut' }} />}
                   <motion.path d={path(p.entries.map(e => [e.wk, e.w]))} fill="none" stroke={c} strokeWidth={3} strokeLinejoin="round"
                     initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1, ease: 'easeOut' }} />
                   {p.entries.map(e => <circle key={e.wk} cx={X(e.wk)} cy={Y(e.w)} r={hover === e.wk ? 6.5 : 4.5} fill={c} stroke="var(--color-card)" strokeWidth={2} />)}

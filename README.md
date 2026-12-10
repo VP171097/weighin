@@ -16,7 +16,14 @@ Weighin is a fast, installable weekly weight-loss tracker for families. Everyone
 - **Meals:** gentle / standard / stricter paces × **Both / Veg / Non-veg**; personal calorie, protein and water targets from sex, height and birth year
 - **Workouts:** each pace × **Gym / No gym**
 - **Settings per profile:** details, change PIN, who can see it (remove everyone else), reset data, remove from account, delete
-- Profile switcher (or **Everyone**) in the top corner; installable PWA; light and dark mode
+- **Quick log** floating + button on every page: weight (prefilled, big steppers), steps, water glasses, sleep
+- **Today** tiles: weigh-in due, steps, water, sleep, next meal, today's workout; "due today" banner
+- **Celebrations:** confetti and badges for checkpoints, goal, first kilos, step and water targets
+- **Progress** tab: 15 badges, shareable weekly summary image, before/now (weight, waist, BMI), private on-device progress photos with a compare slider
+- **Insights:** smoothed trend line on the chart; a coach card with personal hints when weight stalls for 2+ weeks
+- **Reminders:** add a weekly weigh-in and daily steps & water reminder to the phone calendar (.ics)
+- **Personal look:** profile colour and emoji avatar; light / dark / follow phone; **English / हिन्दी**
+- Swipe the home card to switch profile, or pick a profile (or **Everyone**) in the top corner; installable PWA
 
 ## Security
 

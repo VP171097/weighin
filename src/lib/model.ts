@@ -127,3 +127,16 @@ export function crossed(p: Person, newW: number) {
   const prevBest = Math.min(...p.entries.map(e => e.w))
   return points(p).slice(1).map(([, k]) => k).filter(k => newW <= k + 1e-9 && prevBest > k + 1e-9)
 }
+
+/** Smoothed weight (exponential moving average, α = 0.5) so one water-heavy week doesn't look like failure. */
+export function trend(p: Person): [number, number][] {
+  let v = p.entries[0]?.w ?? 0
+  return p.entries.map((e, i) => { v = i ? 0.5 * e.w + 0.5 * v : e.w; return [e.wk, Math.round(v * 10) / 10] })
+}
+/** Stuck = the last weigh-ins over at least 2 weeks haven't gone down (by 0.2 kg or more). */
+export function plateau(p: Person) {
+  const e = p.entries.filter(x => x.wk > 0)
+  if (e.length < 3) return null
+  const last = e.slice(-3), weeks = last[2].wk - last[0].wk, change = last[2].w - last[0].w
+  return weeks >= 2 && change > -0.2 ? { weeks, change, since: last[0].wk } : null
+}

@@ -54,12 +54,14 @@ export function Num({ value, digits = 1 }: { value: number; digits?: number }) {
 }
 
 /* ---------- element width, for drawing SVG at real size ---------- */
+// A callback ref, so it starts measuring whenever the element appears (e.g. after an empty state is replaced).
 export function useWidth<T extends HTMLElement>() {
-  const ref = useRef<T>(null), [w, setW] = useState(0)
+  const [el, setEl] = useState<T | null>(null), [w, setW] = useState(0)
   useLayoutEffect(() => {
-    const el = ref.current; if (!el) return
+    if (!el) return
+    setW(Math.round(el.getBoundingClientRect().width))
     const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)))
     ro.observe(el); return () => ro.disconnect()
-  }, [])
-  return [ref, w] as const
+  }, [el])
+  return [setEl, w] as const
 }

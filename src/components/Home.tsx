@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
-import { ArrowRight, CalendarCheck, CalendarClock, Dumbbell, Flame, Footprints, Plus, Utensils } from 'lucide-react'
-import { PLANS, calories, col, curWk, dOf, dStr, fmt, horizon, iso, stats, stepTarget, today, wday, type Person } from '../lib/model'
+import { ArrowRight, CalendarCheck, CalendarClock, Droplet, Dumbbell, Flame, Footprints, Lightbulb, Moon, Plus, Utensils, X } from 'lucide-react'
+import { useState } from 'react'
+import { PLANS, calories, col, curWk, dOf, dStr, dailyOf, fmt, horizon, iso, plateau, stats, stepTarget, today, waterGoal, wday, type Person } from '../lib/model'
 import { WORKOUTS, WORKOUTS_GYM, MEAL_PLANS, dayMeals, effectiveMenu, todayDay } from '../lib/plans-content'
 import { useStore } from '../lib/store'
 import { saveDaily } from '../lib/actions'
@@ -29,6 +30,8 @@ export function Hero({ p, go, people = [p], switchTo }: { p: Person; go: (t: Tab
   const cw = curWk(p), loggedThisWeek = p.entries.some(e => e.wk === cw && cw > 0), dueWk = loggedThisWeek ? cw + 1 : Math.max(1, cw)
   const dueDate = dOf(p, dueWk), dueToday = iso(dueDate) === iso(today()), overdue = dueDate < today() && !loggedThisWeek
   const tKey = iso(today()), steps = ((snap.docs[`steps/${p.id}-${tKey}`] as { steps?: number } | undefined)?.steps) ?? 0, stTarget = stepTarget(p, today())
+  const day = dailyOf(snap.docs, p.id, tKey), water = day?.water ?? 0, wGoal = waterGoal(p), sleep = day?.sleep
+  const addWater = async () => { if (await saveDaily(p, tKey, { water: water + 1 }) && water < wGoal && water + 1 >= wGoal) celebrate('streak', 'Water goal done for today 💧') }
   const meal = nextMeal(p), workout = (p.place === 'gym' ? WORKOUTS_GYM : WORKOUTS)[p.plan].week[todayDay()]
   const addSteps = async (n: number) => {
     if (await saveDaily(p, tKey, { steps: steps + n })) {
@@ -87,7 +90,7 @@ export function Hero({ p, go, people = [p], switchTo }: { p: Person; go: (t: Tab
 
       <section>
         <h3 className="mb-3 text-lg font-extrabold">{t('Today')} · {wday(today())} {dStr(today(), false)}</h3>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <motion.button {...tile} transition={{ delay: .05 }} type="button" onClick={() => openQuickLog('weight')}
             className={`group flex flex-col rounded-3xl p-4 text-left transition hover:-translate-y-0.5 hover:shadow-lg ${overdue || dueToday ? 'bg-warn/15' : 'bg-card'}`}>
             <span className="flex items-center gap-2 text-[13px] font-bold text-mute">{loggedThisWeek ? <CalendarCheck size={16} className="text-ok" /> : <CalendarClock size={16} />} {t('Weigh-in')}</span>
@@ -108,6 +111,27 @@ export function Hero({ p, go, people = [p], switchTo }: { p: Person; go: (t: Tab
             </div>
           </motion.div>
 
+          <motion.div {...tile} transition={{ delay: .12 }} className="flex flex-col rounded-3xl bg-card p-4">
+            <span className="flex items-center gap-2 text-[13px] font-bold text-mute"><Droplet size={16} /> {t('Water')}</span>
+            <div className="mt-2 flex items-end gap-1">
+              {Array.from({ length: Math.min(wGoal, 12) }, (_, i) => (
+                <motion.span key={i} initial={false} animate={{ height: i < water ? 26 : 14, opacity: i < water ? 1 : .35 }} transition={{ type: 'spring', bounce: .5 }}
+                  className="w-full max-w-4 rounded-md" style={{ background: i < water ? '#2b8cff' : 'var(--color-line)' }} />
+              ))}
+            </div>
+            <div className="mt-1 text-[13px] text-mute"><b className="text-ink">{water}</b> / {wGoal} {t('glasses')}</div>
+            <div className="mt-auto flex gap-1.5 pt-3">
+              <motion.button type="button" whileTap={{ scale: .9 }} className="chip border border-line bg-page" onClick={addWater}><Plus size={14} />{t('+1 glass')}</motion.button>
+            </div>
+          </motion.div>
+
+          <motion.button {...tile} transition={{ delay: .14 }} type="button" onClick={() => openQuickLog('sleep')} className="group flex flex-col rounded-3xl bg-card p-4 text-left transition hover:-translate-y-0.5 hover:shadow-lg">
+            <span className="flex items-center gap-2 text-[13px] font-bold text-mute"><Moon size={16} /> {t('Sleep')}</span>
+            <span className="mt-2 text-lg font-extrabold">{sleep ? `${fmt(sleep)} ${t('hours')}` : '–'}</span>
+            <span className="text-[13px] text-mute">{sleep ? (sleep < 7 ? 'A bit short of 7–8 h' : 'Good night’s sleep') : 'How long did you sleep last night?'}</span>
+            <span className="mt-auto pt-3 text-[13px] font-semibold" style={{ color: c }}>{sleep ? 'Edit' : 'Log sleep'} <ArrowRight size={13} className="inline transition group-hover:translate-x-0.5" /></span>
+          </motion.button>
+
           <motion.button {...tile} transition={{ delay: .15 }} type="button" onClick={() => go('meals')} className="group flex flex-col rounded-3xl bg-card p-4 text-left transition hover:-translate-y-0.5 hover:shadow-lg">
             <span className="flex items-center gap-2 text-[13px] font-bold text-mute"><Utensils size={16} /> {meal.slot}{meal.time ? ` · ${meal.time}` : ''}</span>
             <span className="mt-2 line-clamp-3 text-[15px] leading-snug font-bold">{meal.dish}</span>
@@ -122,6 +146,7 @@ export function Hero({ p, go, people = [p], switchTo }: { p: Person; go: (t: Tab
         </div>
         {!cal && <p className="mt-3 flex items-center gap-2 text-[13px] text-mute"><Flame size={14} /> Add sex, height and birth year in Settings to get a personal calorie target.</p>}
       </section>
+      <Stuck p={p} />
     </div>
   )
 }
@@ -149,5 +174,32 @@ export function Overview({ people, open }: { people: Person[]; open: (id: string
         )
       })}
     </div>
+  )
+}
+
+/** Shows when weight has stalled for 2+ weeks, with hints based on the person's own steps, sleep and water. */
+function Stuck({ p }: { p: Person }) {
+  const snap = useStore(), st = plateau(p)
+  const key = st ? `wlt-stuck-${p.id}-${st.since}` : ''
+  const [hidden, setHidden] = useState(() => { try { return !!key && localStorage.getItem(key) === '1' } catch { return false } })
+  if (!st || hidden) return null
+  const days = Array.from({ length: 7 }, (_, i) => new Date(today().getTime() - i * 864e5)), logs = days.map(d => dailyOf(snap.docs, p.id, iso(d)))
+  const avg = (xs: (number | undefined)[]) => { const v = xs.filter((x): x is number => !!x); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null }
+  const steps = avg(logs.map(l => l?.steps)), sleep = avg(logs.map(l => l?.sleep)), water = avg(logs.map(l => l?.water)), tg = stepTarget(p, today()), wg = waterGoal(p)
+  const tips = [
+    steps != null && steps < tg ? `Steps average ${Math.round(steps).toLocaleString('en-IN')} a day vs ${tg.toLocaleString('en-IN')} target. A 15-minute walk after dinner adds about 2,000.` : steps == null ? 'Log steps for a few days; walking more is the easiest lever.' : null,
+    sleep != null && sleep < 7 ? `Sleep averages ${fmt(sleep)} h. Under 7 hours raises hunger the next day.` : null,
+    water != null && water < wg ? `Water averages ${fmt(water)} glasses vs ${wg}. Drink a glass before each meal.` : null,
+    'Measure oil and ghee with a teaspoon; portions creep up without noticing.',
+    p.plan === 'gentle' ? 'Consider switching to the Standard pace in Settings.' : 'Swap the evening roti for extra sabzi or salad on 3–4 days a week.',
+    'Measure your waist: inches often drop while the scale stalls.',
+  ].filter(Boolean) as string[]
+  return (
+    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative rounded-3xl border-2 border-[#ffb400]/50 bg-[#ffb400]/10 p-5">
+      <button type="button" aria-label="Dismiss" className="absolute top-3 right-3 grid size-9 place-items-center rounded-full hover:bg-black/5" onClick={() => { try { localStorage.setItem(key, '1') } catch { /* ignore */ } setHidden(true) }}><X size={18} /></button>
+      <h3 className="flex items-center gap-2 pr-10 text-lg font-extrabold"><motion.span animate={{ rotate: [0, -10, 10, 0] }} transition={{ repeat: Infinity, repeatDelay: 3, duration: .6 }}><Lightbulb size={20} className="text-[#c77700]" /></motion.span>Stuck for {st.weeks} weeks? That's normal.</h3>
+      <p className="mt-1 text-[15px] text-mute">The weight has moved {st.change >= 0 ? '+' : ''}{fmt(st.change)} kg since week {st.since}. Plateaus happen; one or two of these usually restart it:</p>
+      <ul className="mt-3 grid gap-2">{tips.slice(0, 4).map((x, i) => <motion.li key={x} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .1 + i * .07 }} className="flex gap-2 text-[15px]"><span className="mt-2 size-1.5 flex-none rounded-full bg-[#c77700]" />{x}</motion.li>)}</ul>
+    </motion.section>
   )
 }
