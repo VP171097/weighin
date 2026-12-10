@@ -58,7 +58,7 @@ export async function revokeOthers(p: Person) {
 }
 
 /** Saves one preference (diet, place) into the profile's settings, so it follows the profile to every device. */
-export async function setPref(p: Person, patch: { diet?: Diet; place?: Place }) {
+export async function setPref(p: Person, patch: { diet?: Diet; place?: Place; daySwap?: string[] }) {
   try { await store.write('settings', p.id, { ...p.settings, ...patch }) } catch (e) { failed(e) }
 }
 

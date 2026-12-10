@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Ban, Droplets, Flame, Leaf, Drumstick, Repeat } from 'lucide-react'
+import { ArrowLeftRight, Ban, Droplets, Flame, Leaf, Drumstick, Repeat } from 'lucide-react'
 import { PLANS, calories, type Person, type PlanKey } from '../lib/model'
-import { DAYS, DIETS, MEAL_PLANS, NEVER_FOR, SWAPS, dayMeals, isNonVeg, menuFor, portionsFor, todayDay, type Day, type Diet } from '../lib/plans-content'
+import { DAYS, DIETS, MEAL_PLANS, NEVER_FOR, SWAPS, dayMeals, effectiveMenu, isNonVeg, menuFor, portionsFor, todayDay, type Day, type Diet } from '../lib/plans-content'
 import { PacePicker } from './PacePicker'
 import { setPref } from '../lib/actions'
 
@@ -12,7 +12,11 @@ export default function MealPlan({ person }: { person?: Person }) {
   const [localDiet, setLocalDiet] = useState<Diet>('both')
   const diet = person?.diet ?? localDiet
   const setDiet = (d: Diet) => { if (person) setPref(person, { diet: d }); else setLocalDiet(d) }
-  const plan = MEAL_PLANS[pace], menu = menuFor(pace, diet), today = todayDay(), cal = person ? calories(person, pace) : null
+  const [localSwap, setLocalSwap] = useState<string[]>([])
+  const swaps = person?.daySwap ?? localSwap
+  const toggleSwap = (d: Day) => { const next = swaps.includes(d) ? swaps.filter(x => x !== d) : [...swaps, d]; if (person) setPref(person, { daySwap: next }); else setLocalSwap(next) }
+  const plan = MEAL_PLANS[pace], menu = effectiveMenu(pace, diet, swaps), today = todayDay(), cal = person ? calories(person, pace) : null
+  const baseVeg = (d: Day) => !menuFor(pace, diet)[d].some(isNonVeg)
   const meals = dayMeals(plan, day, menu), vegDay = (d: Day) => !menu[d].some(isNonVeg), veg = vegDay(day)
 
   return (
@@ -43,18 +47,25 @@ export default function MealPlan({ person }: { person?: Person }) {
           {DAYS.map(d => (
             <button key={d} role="tab" aria-selected={d === day} onClick={() => setDay(d)}
               className={`chip relative flex-none border border-line ${d === day ? 'bg-ink text-page' : ''}`}>
-              {d}{vegDay(d) && diet !== 'veg' && <Leaf size={13} className="text-ok" />}{d === today && <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-ok" />}
+              {d}{vegDay(d) && diet !== 'veg' && <Leaf size={13} className="text-ok" />}{diet === 'both' && swaps.includes(d) && <ArrowLeftRight size={12} className="text-mute" aria-label="swapped" />}{d === today && <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-ok" />}
             </button>
           ))}
         </div>
         <AnimatePresence mode="wait">
-          <motion.ol key={pace + diet + day} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .2 }}
+          <motion.ol key={pace + diet + day + swaps.includes(day)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .2 }}
             className="overflow-hidden rounded-3xl bg-card">
             <li className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3 text-sm font-semibold">
               {day === today ? 'Today' : day} · {PLANS[pace].label} pace
               <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] ${veg ? 'bg-ok/15 text-ok' : 'bg-warn/15 text-warn'}`}>
-                {veg ? <><Leaf size={13} /> Vegetarian day</> : <><Drumstick size={13} /> {diet === 'both' ? 'Non-veg at dinner' : 'Includes non-veg'}</>}
+                {veg ? <><Leaf size={13} /> Vegetarian day</> : <><Drumstick size={13} /> {diet === 'both' && !swaps.includes(day) ? 'Non-veg at dinner' : 'Includes non-veg'}</>}
               </span>
+              {diet === 'both' && (
+                <button type="button" onClick={() => toggleSwap(day)}
+                  className={`ml-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold transition active:scale-95 ${veg ? 'border-[#b3261e]/40 text-[#b3261e] hover:bg-[#b3261e]/10' : 'border-ok/40 text-ok hover:bg-ok/10'}`}>
+                  <ArrowLeftRight size={14} />
+                  {swaps.includes(day) ? `Back to ${baseVeg(day) ? 'veg' : 'non-veg'}` : veg ? 'Make non-veg' : 'Make veg'}
+                </button>
+              )}
             </li>
             {meals.map(m => (
               <li key={m.slot} className="grid grid-cols-[92px_1fr] gap-3 border-b border-line px-5 py-3.5 last:border-0 sm:grid-cols-[150px_1fr]">
@@ -77,7 +88,7 @@ export default function MealPlan({ person }: { person?: Person }) {
           <h3 className="mb-3 text-lg font-extrabold">Rules for this pace</h3>
           <ul className="grid gap-2">{plan.rules.map(r => <li key={r} className="flex gap-2"><span className="mt-2 size-1.5 flex-none rounded-full bg-ink" />{r}</li>)}</ul>
           <h3 className="mt-5 mb-2 flex items-center gap-2 text-lg font-extrabold"><Ban size={18} className="text-warn" /> Never in this plan</h3>
-          <ul className="grid gap-1.5 text-[15px] text-mute">{NEVER_FOR[diet].map(r => <li key={r}>{r}</li>)}</ul>
+          <ul className="grid gap-1.5 text-[15px] text-mute">{(diet === 'both' && swaps.length ? [...NEVER_FOR.both.slice(0, 3), `Your swaps this week: ${DAYS.filter(d => swaps.includes(d)).map(d => `${d} → ${baseVeg(d) ? 'non-veg' : 'veg'}`).join(', ')}`] : NEVER_FOR[diet]).map(r => <li key={r}>{r}</li>)}</ul>
         </section>
       </div>
 

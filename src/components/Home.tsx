@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { ArrowRight, CalendarCheck, CalendarClock, Dumbbell, Flame, Footprints, Plus, Utensils } from 'lucide-react'
 import { PLANS, calories, col, curWk, dOf, dStr, fmt, horizon, iso, stats, stepTarget, today, wday, type Person } from '../lib/model'
-import { WORKOUTS, WORKOUTS_GYM, MEAL_PLANS, dayMeals, menuFor, todayDay } from '../lib/plans-content'
+import { WORKOUTS, WORKOUTS_GYM, MEAL_PLANS, dayMeals, effectiveMenu, todayDay } from '../lib/plans-content'
 import { store, useStore } from '../lib/store'
 import { RouteLine } from './RouteLine'
 import { Num, toast } from './ui'
@@ -13,7 +13,7 @@ const tile = { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 } }
 /** Next meal slot from the clock: before 9 breakfast, before 11 mid-morning, before 2 lunch, before 5 snack, before 8:30 dinner. */
 function nextMeal(p: Person) {
   const h = new Date().getHours() + new Date().getMinutes() / 60
-  const meals = dayMeals(MEAL_PLANS[p.plan], todayDay(), menuFor(p.plan, p.diet))
+  const meals = dayMeals(MEAL_PLANS[p.plan], todayDay(), effectiveMenu(p.plan, p.diet, p.daySwap))
   const slot = h < 9.5 ? 'Breakfast' : h < 11.5 ? 'Mid-morning' : h < 14.5 ? 'Lunch' : h < 17.5 ? 'Evening snack' : h < 20.5 ? 'Dinner' : 'Bedtime'
   return meals.find(m => m.slot === slot) ?? meals[1]
 }

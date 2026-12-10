@@ -7,7 +7,7 @@ export type Sex = 'male' | 'female'
 
 export interface Entry { person: string; wk: number; w: number; waist: number | null; note: string; at: string }
 export interface ProfileDoc { name: string; first?: string; last?: string; plan: PlanKey; color: number; order: number; deleted?: boolean }
-export interface SettingsDoc { startDate?: string; goal?: number; sex?: Sex; height?: number; birthYear?: number; diet?: Diet; place?: Place }
+export interface SettingsDoc { startDate?: string; goal?: number; sex?: Sex; height?: number; birthYear?: number; diet?: Diet; place?: Place; daySwap?: string[] }
 export type Docs = Record<string, unknown>
 
 // Paces come from the meal plan doc. Each shape keeps the doc's faster first weeks.
@@ -25,7 +25,7 @@ export interface Person {
   id: string; name: string; plan: PlanKey; color: number; order: number
   startDate: Date | null; goal: number; entries: Entry[]; start: number | null; ready: boolean
   first: string; last: string
-  sex?: Sex; height?: number; birthYear?: number; diet: Diet; place: Place; settings: SettingsDoc
+  sex?: Sex; height?: number; birthYear?: number; diet: Diet; place: Place; daySwap: string[]; settings: SettingsDoc
 }
 
 export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -59,7 +59,8 @@ export function buildPeople(docs: Docs, ids: string[]): Person[] {
         color: Number.isInteger(p.color) ? (p.color as number) % COLORS : i % COLORS, order: num(p.order) ?? 99 + i,
         startDate, goal: num(s.goal) ?? 0, entries: list, start, ready: start != null && startDate != null && num(s.goal) != null,
         sex: s.sex === 'male' || s.sex === 'female' ? s.sex : undefined, height: num(s.height), birthYear: num(s.birthYear),
-        diet: s.diet === 'veg' || s.diet === 'nonveg' ? s.diet : 'both', place: s.place === 'gym' ? 'gym' : 'home', settings: s,
+        diet: s.diet === 'veg' || s.diet === 'nonveg' ? s.diet : 'both', place: s.place === 'gym' ? 'gym' : 'home',
+        daySwap: Array.isArray(s.daySwap) ? s.daySwap.filter(d => typeof d === 'string').slice(0, 7) : [], settings: s,
       } satisfies Person
     })
     .sort((a, b) => a.order - b.order)

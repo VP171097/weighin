@@ -87,6 +87,15 @@ export function menuFor(pace: PlanKey, diet: Diet): Menu {
   for (const d of DAYS) { const p = patch[d]; if (p) { const row = [...out[d]] as Menu[Day]; for (const [i, v] of Object.entries(p)) row[+i as 0] = v as string; out[d] = row } }
   return out
 }
+/** "Both" with some days flipped: a veg day takes the non-veg menu's row for that day, and a non-veg day the veg row. */
+export function effectiveMenu(pace: PlanKey, diet: Diet, swaps: readonly string[] = []): Menu {
+  const base = menuFor(pace, diet)
+  if (diet !== 'both' || !swaps.length) return base
+  const veg = menuFor(pace, 'veg'), nonveg = menuFor(pace, 'nonveg'), out = { ...base }
+  for (const d of DAYS) if (swaps.includes(d)) out[d] = base[d].some(isNonVeg) ? veg[d] : nonveg[d]
+  return out
+}
+
 export const NEVER_FOR: Record<Diet, string[]> = {
   both: ['Seafood: fish, prawns, crab, any seafood', 'Brinjal (baingan), including in sambar or mixed sabzi', 'Curd and anything made from it: raita, chaas, lassi, kadhi, hung curd, shrikhand', 'Non-veg and eggs on Tuesday and Saturday', 'Chicken and egg curries at dinner only; eggs at breakfast on Mon, Wed and Sun'],
   veg: ['Seafood, chicken, eggs and all other non-veg', 'Brinjal (baingan), including in sambar or mixed sabzi', 'Curd and anything made from it: raita, chaas, lassi, kadhi, hung curd, shrikhand', 'Get protein from paneer, soya, tofu, dal, chana and sprouts at every meal'],
