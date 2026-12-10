@@ -38,6 +38,7 @@ export async function savePerson(existing: Person | undefined, all: Person[], v:
 export async function wipePerson(p: Person, remove: boolean) {
   try {
     for (const e of p.entries) await store.write('entries', `${p.id}-${e.wk}`, null)
+    for (const k of Object.keys(store.get().docs)) if (k.startsWith(`steps/${p.id}-`)) await store.write('steps', k.slice(6), null)
     await store.write('settings', p.id, null)
     if (remove) await store.write('profiles', p.id, { name: p.name, plan: p.plan, color: p.color, order: p.order, deleted: true } satisfies ProfileDoc)
     toast(remove ? `${p.name} removed` : `${p.name} reset. Set a new starting point to begin again.`, 'ok')

@@ -12,6 +12,7 @@ Weighin is a fast, installable weekly weight-loss tracker for the family. Each p
 - Progress line with 4-week checkpoints, "ahead / behind plan", and a projected goal date at the current pace
 - Interactive chart: hover or tap any week, toggle people on and off
 - Weekly log with change, difference from plan, waist and notes
+- **Steps** tab: log daily steps (type a total or tap +500 / +1,000), a progress ring against the day's target, streak, 7-day average and a 14-day chart. Targets rise with the plan pace: gentle 5,000 → 8,500, standard 7,500 → 11,000, stricter 10,000 → 12,500
 - **Meal plan** tab for each pace (gentle, standard, stricter): today's meals by time, veg days marked, portions, rules and swaps
 - **Workouts** tab for each pace: this week's schedule with today highlighted, walking phases, strength circuits and stretches
 - Installable on phones (PWA), works offline, loads from cache after the first visit
@@ -71,6 +72,8 @@ wrangler deploy
 Then, on each phone or laptop: open the app, tap the status badge at the top right ("On this device only"), paste the Worker URL and PIN, and tap **Save and connect**. Everyone using the same Worker URL and PIN sees the same data. The app refreshes every 30 seconds and when you return to it.
 
 Data already saved on a device is not copied up when you connect, so connect before you start logging.
+
+After pulling an update that changes `worker/`, run `wrangler deploy` again from the `worker` folder.
 
 If you host the app at a different address, change `ALLOWED_ORIGIN` in `worker/wrangler.toml` and run `wrangler deploy` again.
 

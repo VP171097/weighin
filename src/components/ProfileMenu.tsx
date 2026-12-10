@@ -39,7 +39,7 @@ export function ProfileMenu({ people, active, setActive, onAdd, sync, onSync }: 
       <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)}
         className="flex min-h-12 items-center gap-2.5 rounded-full border border-line bg-card py-1.5 pr-3 pl-1.5 font-bold transition hover:border-mute">
         <Avatar p={cur} />
-        <span className="max-w-32 truncate">{cur ? cur.name : 'Everyone'}</span>
+        <span className="max-w-32 truncate">{cur ? cur.name : active === EVERYONE ? 'Everyone' : 'Choose profile'}</span>
         {sync.error && <span className="size-2 rounded-full bg-warn" aria-label="Sync problem" />}
         <ChevronDown size={18} className={`transition ${open ? 'rotate-180' : ''}`} />
       </button>

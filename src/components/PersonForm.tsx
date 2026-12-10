@@ -5,7 +5,7 @@ import { ConfirmButton, toast } from './ui'
 import { wipePerson } from '../lib/actions'
 
 /** Add a person, set a starting point, or edit name / plan / start / goal. */
-export function PersonForm({ p, all, onDone }: { p?: Person; all: Person[]; onDone: (id?: string) => void }) {
+export function PersonForm({ p, all, onDone, onRemoved }: { p?: Person; all: Person[]; onDone: (id?: string) => void; onRemoved?: () => void }) {
   const [name, setName] = useState(p?.name ?? '')
   const [plan, setPlan] = useState<PlanKey>(p?.plan ?? 'standard')
   const [sd, setSd] = useState(iso(p?.startDate ?? today()))
@@ -43,7 +43,7 @@ export function PersonForm({ p, all, onDone }: { p?: Person; all: Person[]; onDo
       <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
         <button className="btn btn-primary" disabled={busy}>{!p ? 'Add person' : isNew ? 'Start tracking' : 'Save'}</button>
         {(!p || !isNew) && <button type="button" className="btn" onClick={() => onDone()}>Cancel</button>}
-        {p && <ConfirmButton className="ml-auto" label="Remove this person" confirm={`Tap again: remove ${p.name} and all their data`} onConfirm={async () => { await wipePerson(p, true); onDone() }} />}
+        {p && <ConfirmButton className="ml-auto" label="Remove this person" confirm={`Tap again: remove ${p.name} and all their data`} onConfirm={async () => { await wipePerson(p, true); if (onRemoved) onRemoved(); else onDone() }} />}
       </div>
       <p className="text-[13px] text-mute sm:col-span-2">Weekly targets are worked out from these at the chosen pace, with a checkpoint every 4 weeks.</p>
     </form>

@@ -4,7 +4,7 @@
 //   PUT    /api/doc/:collection/:id   -> save one document (JSON body)
 //   DELETE /api/doc/:collection/:id   -> delete one document
 
-const COLLECTIONS = new Set(['entries', 'profiles', 'settings']);
+const COLLECTIONS = new Set(['entries', 'profiles', 'settings', 'steps']);
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_BODY = 4096;
 
