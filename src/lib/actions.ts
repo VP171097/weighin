@@ -62,13 +62,21 @@ export async function setPref(p: Person, patch: { diet?: Diet; place?: Place; da
   try { await store.write('settings', p.id, { ...p.settings, ...patch }) } catch (e) { failed(e) }
 }
 
-/** Erase weigh-ins (except the start) and steps, keeping the profile. */
+/** Full reset: every weigh-in (start included), all steps and all settings (start, goal, pace, body details,
+ *  food and gym choices, swaps). Only the name, colour and the phone + PIN login are kept. */
 export async function resetData(p: Person) {
   try {
-    for (const e of p.entries) if (e.wk > 0) await store.write('entries', `${p.id}-${e.wk}`, null)
-    for (const k of Object.keys(store.get().docs)) if (k.startsWith(`steps/${p.id}-`)) await store.write('steps', k.slice(6), null)
-    toast(`${p.name}: weigh-ins and steps cleared. Start weight kept.`, 'ok')
-  } catch (e) { failed(e) }
+    const docs = store.get().docs
+    for (const k of Object.keys(docs)) {
+      const [c, id] = [k.slice(0, k.indexOf('/')), k.slice(k.indexOf('/') + 1)]
+      if ((c === 'entries' || c === 'steps') && (id === p.id || id.startsWith(p.id + '-'))) await store.write(c, id, null)
+    }
+    if (docs['settings/' + p.id]) await store.write('settings', p.id, null)
+    const prof = (docs['profiles/' + p.id] || {}) as Partial<ProfileDoc>
+    await store.write('profiles', p.id, { name: prof.name ?? p.name, first: prof.first, last: prof.last, color: p.color, order: p.order, plan: 'standard' } satisfies ProfileDoc)
+    toast(`${p.name} has been reset. Set a new starting point to begin again.`, 'ok')
+    return true
+  } catch (e) { failed(e); return false }
 }
 
 export async function dropProfile(p: Person, everyone: boolean) {

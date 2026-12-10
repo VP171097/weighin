@@ -132,7 +132,7 @@ function SignedIn() {
             {page === 'steps' && view !== NONE && <Steps people={shown} />}
             {page === 'meals' && view !== NONE && <MealPlan key={view} person={person} />}
             {page === 'workouts' && view !== NONE && <Workouts key={view} person={person} />}
-            {page === 'settings' && <Settings p={person} all={people} onRemoved={() => { setActive(NONE); go('tracker') }} />}
+            {page === 'settings' && <Settings p={person} all={people} onRemoved={() => { setActive(NONE); go('tracker') }} onReset={() => go('tracker')} />}
             {page === 'add' && <AddProfile all={people} onDone={id => { if (id) setActive(id); go('tracker') }} />}
           </Suspense>
         </motion.main>

@@ -17,7 +17,7 @@ function Card({ icon, title, children, tone }: { icon: ReactNode; title: string;
 }
 
 /** Settings for one profile (details, PIN, who can see it, reset, remove/delete) plus the signed-in account. */
-export default function Settings({ p, all, onRemoved }: { p?: Person; all: Person[]; onRemoved: () => void }) {
+export default function Settings({ p, all, onRemoved, onReset }: { p?: Person; all: Person[]; onRemoved: () => void; onReset: () => void }) {
   const snap = useStore()
   const isSelf = !!p && p.id === snap.self
   const [access, setAccess] = useState<number | null>(null)
@@ -73,8 +73,8 @@ export default function Settings({ p, all, onRemoved }: { p?: Person; all: Perso
 
           <Card icon={<Trash2 size={20} />} title="Reset or remove" tone="danger">
             <div className="grid gap-4">
-              <Row title="Reset weigh-ins and steps" text="Clears every weigh-in after the start and all steps. Name, plan, start and goal stay.">
-                <ConfirmButton label={<><RotateCcw size={15} /> Reset data</>} confirm="Tap again to erase" onConfirm={() => resetData(p)} />
+              <Row title="Reset profile" text="Deletes all weigh-ins, steps, start and goal, pace, body details and meal and gym choices. Only the name, mobile number and PIN are kept.">
+                <ConfirmButton label={<><RotateCcw size={15} /> Reset</>} confirm="Tap again: erase everything" onConfirm={async () => { if (await resetData(p)) onReset() }} />
               </Row>
               {!isSelf && (
                 <Row title="Remove from my account" text={`${p.first} keeps their profile and data; it just disappears from your account.`}>
