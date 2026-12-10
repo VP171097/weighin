@@ -20,7 +20,7 @@ const Steps = lazy(() => import('./components/Steps'))
 const TABS = [
   { id: 'tracker', label: 'Tracker', Icon: LineChart },
   { id: 'steps', label: 'Steps', Icon: Footprints },
-  { id: 'meals', label: 'Meal plan', Icon: Utensils },
+  { id: 'meals', label: 'Meals', Icon: Utensils },
   { id: 'workouts', label: 'Workouts', Icon: Dumbbell },
 ] as const
 type Tab = (typeof TABS)[number]['id']
@@ -67,9 +67,9 @@ export default function App() {
         <div className="flex gap-1 rounded-2xl bg-card p-1">
           {TABS.map(({ id, label, Icon }) => (
             <button key={id} type="button" onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}
-              className="relative flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl text-[15px] font-bold transition">
+              className="relative flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl py-1 text-[15px] font-bold transition">
               {tab === id && <motion.span layoutId="tab" className="absolute inset-0 rounded-xl bg-page shadow-sm" transition={{ type: 'spring', bounce: .2, duration: .4 }} />}
-              <span className={`relative inline-flex items-center gap-2 ${tab === id ? '' : 'text-mute'}`}><Icon size={17} /><span className="max-[380px]:hidden">{label}</span></span>
+              <span className={`relative inline-flex flex-col items-center gap-0.5 whitespace-nowrap sm:flex-row sm:gap-2 ${tab === id ? '' : 'text-mute'}`}><Icon size={17} /><span className="text-[12px] sm:text-[15px]">{label}</span></span>
             </button>
           ))}
         </div>

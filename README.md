@@ -13,8 +13,8 @@ Weighin is a fast, installable weekly weight-loss tracker for the family. Each p
 - Interactive chart: hover or tap any week, toggle people on and off
 - Weekly log with change, difference from plan, waist and notes
 - **Steps** tab: log daily steps (type a total or tap +500 / +1,000), a progress ring against the day's target, streak, 7-day average and a 14-day chart. Targets rise with the plan pace: gentle 5,000 → 8,500, standard 7,500 → 11,000, stricter 10,000 → 12,500
-- **Meal plan** tab for each pace (gentle, standard, stricter): today's meals by time, veg days marked, portions, rules and swaps
-- **Workouts** tab for each pace: this week's schedule with today highlighted, walking phases, strength circuits and stretches
+- **Meals** tab for each pace (gentle, standard, stricter) with a food switch: **Both** (veg on Tue & Sat, non-veg at dinner), **Veg** (no meat or eggs) or **Non-veg** (mixed, any day). Today's meals by time, portions, rules and swaps
+- **Workouts** tab for each pace with a **Gym / No gym** switch: weekly schedule with today highlighted, progression phases, home circuits or gym routines (knee-friendly machines for gentle, full body for standard, upper/lower split for stricter), stretches
 - Installable on phones (PWA), works offline, loads from cache after the first visit
 - Light and dark mode follow the device setting
 - Optional sync across devices through a Cloudflare Worker + D1 database (free plan), protected by a PIN

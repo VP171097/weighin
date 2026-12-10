@@ -1,17 +1,33 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Dumbbell, Footprints, HeartPulse, StretchHorizontal } from 'lucide-react'
+import { Dumbbell, Footprints, HeartPulse, House, StretchHorizontal } from 'lucide-react'
 import { PLANS, type Person, type PlanKey } from '../lib/model'
-import { DAYS, EVERY_DAY, SAFETY, STRETCH, WORKOUTS, todayDay } from '../lib/plans-content'
+import { DAYS, EVERY_DAY, GYM_TIP, SAFETY, STRETCH, WORKOUTS, WORKOUTS_GYM, todayDay, type Place } from '../lib/plans-content'
 import { PacePicker } from './PacePicker'
+
+const PLACE_KEY = 'wlt-place-'
 
 export default function Workouts({ person }: { person?: Person }) {
   const [pace, setPace] = useState<PlanKey>(person?.plan ?? 'standard')
-  const w = WORKOUTS[pace], today = todayDay()
+  const [place, setPlaceRaw] = useState<Place>(() => { try { return localStorage.getItem(PLACE_KEY + (person?.id ?? '')) === 'gym' ? 'gym' : 'home' } catch { return 'home' } })
+  const setPlace = (p: Place) => { setPlaceRaw(p); try { localStorage.setItem(PLACE_KEY + (person?.id ?? ''), p) } catch { /* private mode */ } }
+  const w = (place === 'gym' ? WORKOUTS_GYM : WORKOUTS)[pace], today = todayDay()
 
   return (
     <div className="grid gap-8 [&>*]:min-w-0">
       <PacePicker person={person} pace={pace} setPace={setPace} />
+      <div>
+        <div className="lbl mb-1">Where you train</div>
+        <div className="grid w-full grid-cols-2 overflow-hidden rounded-xl border border-line sm:inline-grid sm:w-auto" role="radiogroup" aria-label="Where you train">
+          {([['home', 'No gym', 'Walking + home bodyweight', House], ['gym', 'Gym', 'Weights, machines + cardio', Dumbbell]] as const).map(([id, label, hint, Icon]) => (
+            <button key={id} type="button" role="radio" aria-checked={place === id} onClick={() => setPlace(id)}
+              className={`min-h-11 px-4 py-1.5 text-sm font-semibold transition sm:px-6 ${place === id ? 'bg-ink text-page' : 'hover:bg-card'}`}>
+              <span className="inline-flex items-center gap-1.5"><Icon size={15} />{label}</span>
+              <span className="block text-[12px] font-medium opacity-75">{hint}</span>
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
         {[[HeartPulse, 'Style', w.who], [Footprints, 'Steps', w.steps], [Dumbbell, 'Strength', w.strengthPerWeek]].map(([I, t, v]) => {
@@ -21,10 +37,10 @@ export default function Workouts({ person }: { person?: Person }) {
       </div>
 
       <section>
-        <h3 className="mb-3 text-lg font-extrabold">This week · {PLANS[pace].label}</h3>
+        <h3 className="mb-3 text-lg font-extrabold">This week · {PLANS[pace].label} · {place === 'gym' ? 'Gym' : 'No gym'}</h3>
         <ol className="grid gap-2 sm:grid-cols-7">
           {DAYS.map((d, i) => (
-            <motion.li key={pace + d} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .03 }}
+            <motion.li key={pace + place + d} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .03 }}
               className={`rounded-2xl p-3 ${d === today ? 'bg-ink text-page' : 'bg-card'}`}>
               <div className="text-[13px] font-bold">{d === today ? 'Today' : d}</div>
               <div className="mt-1 text-[15px] leading-snug">{w.week[d]}</div>
@@ -35,7 +51,7 @@ export default function Workouts({ person }: { person?: Person }) {
       </section>
 
       <section className="rounded-3xl bg-card p-5">
-        <h3 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><Footprints size={18} /> Walking, step by step</h3>
+        <h3 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><Footprints size={18} /> {place === 'gym' ? 'Progress, step by step' : 'Walking, step by step'}</h3>
         <ol className="grid gap-3 sm:grid-cols-3">
           {w.phases.map(([t, v], i) => (
             <li key={t} className="relative rounded-2xl bg-page p-4">
@@ -59,7 +75,7 @@ export default function Workouts({ person }: { person?: Person }) {
           <ul className="flex flex-wrap gap-2">{STRETCH.map(s => <li key={s} className="rounded-full bg-page px-3 py-1.5 text-[15px]">{s}</li>)}</ul>
         </section>
       </div>
-      <p className="text-[13px] text-mute">{SAFETY}</p>
+      <p className="text-[13px] text-mute">{place === 'gym' ? GYM_TIP + ' ' : ''}{SAFETY}</p>
     </div>
   )
 }
